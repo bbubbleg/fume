@@ -1,0 +1,785 @@
+**Mobile (mobile_scanner):**
+
+```dart
+MobileScanner(
+  onDetect: (capture) async {
+    final String qrData = capture.barcodes.first.rawValue ?? '';
+
+    if (qrData.startsWith('STORE:')) {
+      // Process store QR
+      final storeId = qrData.replaceFirst('STORE:', '');
+      final store = await fetchStore(storeId);
+      navigateToRecycle(store);
+    } else if (qrData.startsWith('PRODUCT:')) {
+      // Process product QR
+      await processProductQR(qrData);
+    }
+  },
+)
+```
+
+### 6. Reward Roulette Logic# VapeRecycle System - AI Development Guidelines (Supabase Version)
+
+## Project Overview
+
+Sistema integral de reciclaje de vapes con incentivos gamificados usando Supabase como backend.
+
+## Tech Stack
+
+### Backend & Database
+
+- **Supabase**: PostgreSQL + Auth + Storage + Realtime + Edge Functions
+- **Database**: PostgreSQL with PostGIS for geolocation
+- **Authentication**: Supabase Auth (JWT)
+- **Storage**: Supabase Storage (avatars, products, rewards)
+- **API**: Auto-generated REST API + Row Level Security (RLS)
+
+### Frontend Admin (TailAdmin Vue)
+
+- **Framework**: Vue 3 + TypeScript
+- **Build Tool**: Vite
+- **UI**: TailAdmin template (pre-built components)
+- **Styling**: Tailwind CSS
+- **State**: Pinia
+- **Client**: @supabase/supabase-js
+- **Charts**: Chart.js
+- **Maps**: Leaflet
+
+### Mobile App (Flutter)
+
+- **Framework**: Flutter
+- **State**: Provider
+- **Client**: supabase_flutter
+- **QR**: mobile_scanner + qr_flutter
+- **Maps**: google_maps_flutter
+- **Location**: geolocator
+
+## Project Structure
+
+```
+fumerecycle/
+├── admin-dashboard/        # TailAdmin Vue + Supabase
+│   ├── src/
+│   │   ├── services/
+│   │   │   ├── supabase.ts
+│   │   │   ├── auth.service.ts
+│   │   │   ├── stores.service.ts
+│   │   │   ├── products.service.ts
+│   │   │   └── rewards.service.ts
+│   │   ├── composables/
+│   │   │   └── useAuth.ts
+│   │   ├── types/
+│   │   │   └── supabase.ts (generated)
+│   │   ├── views/
+│   │   │   ├── stores/
+│   │   │   ├── products/
+│   │   │   ├── rewards/
+│   │   │   └── users/
+│   │   └── components/
+│   └── .env
+│
+├── mobile-app/             # Flutter + Supabase
+│   ├── lib/
+│   │   ├── config/
+│   │   │   └── supabase_config.dart
+│   │   ├── services/
+│   │   │   └── supabase/
+│   │   ├── models/
+│   │   ├── providers/
+│   │   └── screens/
+│   └── pubspec.yaml
+│
+└── supabase/              # Database & Functions
+    ├── migrations/
+    │   └── 001_initial_schema.sql
+    ├── functions/
+    │   ├── spin-reward-roulette/
+    │   └── validate-qr-code/
+    └── seed/
+        └── seed.sql
+```
+
+## Database Schema (Supabase PostgreSQL)
+
+### Core Tables
+
+- **profiles** (extends auth.users): User profiles with DNI, points, status
+- **stores**: Recycling locations with geolocation (PostGIS)
+- **vape_products**: Product catalog
+- **product_qr_codes**: Unique QR codes for products
+- **rewards**: Available rewards
+- **store_reward_inventory**: Reward stock per store
+- **store_recycle_inventory**: Recycled products per store
+- **recycle_logs**: Recycling action history
+- **rewards_claimed**: Claimed rewards
+- **qr_scans**: QR scan logs
+- **user_points_history**: Points transactions
+- **notifications**: User notifications
+
+### Key Features
+
+- **PostGIS**: For geospatial queries (nearby stores)
+- **RLS**: Row Level Security on all tables
+- **Triggers**: Auto-update timestamps
+- **Functions**: Custom RPC functions (get_nearby_stores)
+
+## Supabase Patterns
+
+### Authentication
+
+```typescript
+// Sign up
+const { data, error } = await supabase.auth.signUp({
+  email: 'user@example.com',
+  password: 'password',
+  options: {
+    data: { dni: '0801199900001', full_name: 'John Doe' },
+  },
+})
+
+// Sign in
+const { data, error } = await supabase.auth.signInWithPassword({
+  email: 'user@example.com',
+  password: 'password',
+})
+
+// Get current user
+const {
+  data: { user },
+} = await supabase.auth.getUser()
+```
+
+### Database Queries
+
+```typescript
+// Select with filters
+const { data, error } = await supabase
+  .from('stores')
+  .select('*')
+  .eq('status', 'active')
+  .order('name')
+
+// Insert
+const { data, error } = await supabase
+  .from('stores')
+  .insert({
+    name: 'Store 1',
+    latitude: 15.78,
+    longitude: -86.79,
+    qr_code: 'QR123',
+  })
+  .select()
+  .single()
+
+// Update
+const { data, error } = await supabase
+  .from('stores')
+  .update({ status: 'inactive' })
+  .eq('id', storeId)
+
+// Delete
+const { error } = await supabase.from('stores').delete().eq('id', storeId)
+
+// RPC Function
+const { data, error } = await supabase.rpc('get_nearby_stores', {
+  user_lat: 15.78,
+  user_lng: -86.79,
+  radius_meters: 5000,
+})
+```
+
+### Realtime Subscriptions
+
+```typescript
+// Subscribe to table changes
+const channel = supabase
+  .channel('store-changes')
+  .on(
+    'postgres_changes',
+    { event: '*', schema: 'public', table: 'stores' },
+    (payload) => {
+      console.log('Change received!', payload)
+    }
+  )
+  .subscribe()
+```
+
+### Storage
+
+```typescript
+// Upload file
+const { data, error } = await supabase.storage
+  .from('avatars')
+  .upload(`${userId}/avatar.png`, file)
+
+// Get public URL
+const { data } = supabase.storage
+  .from('avatars')
+  .getPublicUrl(`${userId}/avatar.png`)
+```
+
+## Flutter + Supabase Patterns
+
+```dart
+// Initialize
+await Supabase.initialize(
+  url: 'your-url',
+  anonKey: 'your-key',
+);
+
+// Auth
+final response = await Supabase.instance.client.auth.signInWithPassword(
+  email: email,
+  password: password,
+);
+
+// Query
+final response = await Supabase.instance.client
+  .from('stores')
+  .select()
+  .eq('status', 'active');
+
+// Insert
+final response = await Supabase.instance.client
+  .from('recycle_logs')
+  .insert({
+    'user_id': userId,
+    'store_id': storeId,
+    'product_id': productId,
+    'action_type': 'recycle_deposit',
+    'points_earned': 10,
+  })
+  .select()
+  .single();
+```
+
+## Key Features Implementation
+
+### 1. **QR Code System (CRITICAL)**
+
+#### Two Types of QR Codes:
+
+**A. Store QR (For Recycling)**
+
+```typescript
+// Format: "STORE:uuid-of-store"
+// Example: "STORE:550e8400-e29b-41d4-a716-446655440000"
+
+// When scanned:
+1. Extract store ID from QR
+2. Fetch store data from Supabase
+3. Auto-fill store information (name, address, location)
+4. User only selects which vape to recycle
+5. System spins reward roulette
+6. Updates inventory
+
+// Implementation:
+const validateStoreQR = async (qrData: string) => {
+  if (!qrData.startsWith('STORE:')) return { valid: false }
+
+  const storeId = qrData.replace('STORE:', '')
+  const { data: store } = await supabase
+    .from('stores')
+    .select('*')
+    .eq('id', storeId)
+    .eq('status', 'active')
+    .single()
+
+  return { valid: true, store }
+}
+```
+
+**B. Product QR (For Points)**
+
+```typescript
+// Format: "PRODUCT:unique-code"
+// Example: "PRODUCT:VR-2024-001234567"
+
+// When scanned:
+1. Validate QR code exists and is not used
+2. Mark as scanned in database
+3. Auto-award points to user
+4. Show confirmation
+
+// Implementation:
+const validateProductQR = async (qrData: string, userId: string) => {
+  if (!qrData.startsWith('PRODUCT:')) return { valid: false }
+
+  const code = qrData.replace('PRODUCT:', '')
+  const { data: qr } = await supabase
+    .from('product_qr_codes')
+    .select('*, vape_products(*)')
+    .eq('qr_code', code)
+    .eq('is_scanned', false)
+    .single()
+
+  if (!qr) return { valid: false, error: 'Already used or invalid' }
+
+  // Mark as scanned
+  await supabase
+    .from('product_qr_codes')
+    .update({
+      is_scanned: true,
+      scanned_by: userId,
+      scanned_at: new Date()
+    })
+    .eq('id', qr.id)
+
+  return { valid: true, points: qr.vape_products.points_value }
+}
+```
+
+#### QR Scanner Component (Universal):
+
+```vue
+<!-- Detects and processes both types of QR -->
+<template>
+  <div class="qr-scanner">
+    <div id="qr-reader"></div>
+
+    <!-- Show result based on QR type -->
+    <div v-if="result?.type === 'store'">
+      <h3>🏪 {{ result.store.name }}</h3>
+      <p>{{ result.store.address }}</p>
+      <button @click="goToRecycle">Continue to Recycle</button>
+    </div>
+
+    <div v-else-if="result?.type === 'product'">
+      <h3>+{{ result.points }} points!</h3>
+      <p>{{ result.product.model }}</p>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { Html5Qrcode } from 'html5-qrcode'
+
+const processQR = async (qrData: string) => {
+  if (qrData.startsWith('STORE:')) {
+    // Handle store QR
+    const validation = await validateStoreQR(qrData)
+    if (validation.valid) {
+      result.value = { type: 'store', store: validation.store }
+    }
+  } else if (qrData.startsWith('PRODUCT:')) {
+    // Handle product QR
+    const validation = await validateProductQR(qrData, user.id)
+    if (validation.valid) {
+      await awardPoints(user.id, validation.points)
+      result.value = { type: 'product', points: validation.points }
+    }
+  }
+}
+</script>
+```
+
+### 2. **QR Generation (Admin Dashboard)**
+
+```typescript
+// Generate Store QR
+import QRCode from 'qrcode'
+
+const generateStoreQR = async (storeId: string, storeName: string) => {
+  const qrData = `STORE:${storeId}`
+
+  // Generate QR image
+  const qrImage = await QRCode.toDataURL(qrData, {
+    width: 400,
+    margin: 2,
+  })
+
+  // Update store with QR code
+  await supabase.from('stores').update({ qr_code: qrData }).eq('id', storeId)
+
+  return { qrImage, qrData }
+}
+
+// Generate Product QR Batch
+const generateProductQRBatch = async (productId: string, quantity: number) => {
+  const qrCodes = []
+
+  for (let i = 0; i < quantity; i++) {
+    const uniqueCode = `VR-${Date.now()}-${Math.random()
+      .toString(36)
+      .substr(2, 9)}`
+    qrCodes.push({
+      product_id: productId,
+      qr_code: `PRODUCT:${uniqueCode}`,
+    })
+  }
+
+  // Insert batch
+  await supabase.from('product_qr_codes').insert(qrCodes)
+
+  return qrCodes
+}
+```
+
+### 3. **Recycling Flow (Auto-filled)**
+
+### 3. **Recycling Flow (Auto-filled)**
+
+```vue
+<!-- Recycle page with auto-filled store info -->
+<template>
+  <div class="recycle-page">
+    <!-- Store info (auto-filled from QR scan) -->
+    <div class="store-info-card">
+      <h2>📍 {{ store.name }}</h2>
+      <p>{{ store.address }}</p>
+      <span class="badge-success">Verified Store ✓</span>
+    </div>
+
+    <!-- User only selects product -->
+    <div class="product-selection">
+      <label>What vape are you recycling?</label>
+      <select v-model="selectedProduct">
+        <option v-for="p in products" :value="p.id">
+          {{ p.brand }} - {{ p.model }}
+        </option>
+      </select>
+    </div>
+
+    <button @click="confirmRecycle" class="btn-primary">
+      🎁 Recycle & Spin Roulette
+    </button>
+  </div>
+</template>
+
+<script setup>
+const route = useRoute()
+const store = ref(null)
+
+onMounted(async () => {
+  // Load store from QR scan parameter
+  const { data } = await supabase
+    .from('stores')
+    .select('*')
+    .eq('id', route.query.storeId)
+    .single()
+
+  store.value = data
+})
+
+const confirmRecycle = async () => {
+  // Log recycling action
+  const { data: log } = await supabase
+    .from('recycle_logs')
+    .insert({
+      user_id: user.value.id,
+      store_id: store.value.id, // Auto-filled from QR
+      product_id: selectedProduct.value,
+      action_type: 'recycle_deposit',
+      points_earned: 10,
+    })
+    .select()
+    .single()
+
+  // Spin reward roulette
+  const reward = await spinRoulette(store.value.id, user.value.id)
+
+  // Show reward
+  showReward(reward)
+}
+</script>
+```
+
+### 4. User Registration (Mobile/Web)
+
+### 4. User Registration (Mobile/Web)
+
+```dart
+// Sign up with DNI
+final response = await supabase.auth.signUp(
+  email: email,
+  password: password,
+  data: {
+    'dni': dni,
+    'full_name': fullName,
+  },
+);
+
+// Create profile entry (automatic via trigger or function)
+```
+
+### 5. QR Scanning Best Practices
+
+**Web (html5-qrcode):**
+
+```typescript
+import { Html5Qrcode } from 'html5-qrcode'
+
+const startScan = async () => {
+  const html5QrCode = new Html5Qrcode('reader')
+
+  await html5QrCode.start(
+    { facingMode: 'environment' }, // Use back camera
+    { fps: 10, qrbox: 250 },
+    async (decodedText) => {
+      await processQR(decodedText)
+      html5QrCode.stop()
+    }
+  )
+}
+```
+
+**Mobile (mobile_scanner):**
+
+```typescript
+// Supabase Edge Function: spin-reward-roulette
+export async function spinRoulette(storeId: string, userId: string) {
+  // Get available rewards for store
+  const rewards = await supabase
+    .from('store_reward_inventory')
+    .select('*, rewards(*)')
+    .eq('store_id', storeId)
+    .gt('quantity', 0)
+
+  // Calculate weighted random selection based on probability
+  const winner = selectWeightedRandom(rewards)
+
+  // Decrease inventory
+  await supabase
+    .from('store_reward_inventory')
+    .update({ quantity: inventory.quantity - 1 })
+    .eq('id', inventoryId)
+
+  // Create claimed reward
+  await supabase.from('rewards_claimed').insert({
+    user_id: userId,
+    store_id: storeId,
+    reward_id: winner.id,
+    claim_method: 'recycle_roulette',
+    verification_code: generateCode(),
+  })
+
+  return winner
+}
+```
+
+### 4. Nearby Stores (Mobile)
+
+```dart
+// Get user location
+final position = await Geolocator.getCurrentPosition();
+
+// Get nearby stores
+final stores = await supabase.rpc('get_nearby_stores', params: {
+  'user_lat': position.latitude,
+  'user_lng': position.longitude,
+  'radius_meters': 5000,
+});
+```
+
+### 5. Points System
+
+```typescript
+// Award points
+async function awardPoints(
+  userId: string,
+  points: number,
+  type: string,
+  description: string
+) {
+  // Insert points history
+  await supabase.from('user_points_history').insert({
+    user_id: userId,
+    points: points,
+    type: type,
+    description: description,
+  })
+
+  // Update user total
+  await supabase.rpc('increment', {
+    row_id: userId,
+    x: points,
+  })
+
+  // Send notification
+  await supabase.from('notifications').insert({
+    user_id: userId,
+    type: 'points',
+    title: 'Points Earned!',
+    message: `You earned ${points} points`,
+  })
+}
+```
+
+## Admin Dashboard Patterns (Vue + Supabase)
+
+```typescript
+// Composable for Supabase queries
+import { ref } from 'vue'
+import { supabase } from '@/services/supabase'
+
+export function useStores() {
+  const stores = ref([])
+  const loading = ref(false)
+  const error = ref(null)
+
+  async function fetchStores() {
+    loading.value = true
+    try {
+      const { data, error: err } = await supabase
+        .from('stores')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      if (err) throw err
+      stores.value = data
+    } catch (e) {
+      error.value = e.message
+    } finally {
+      loading.value = false
+    }
+  }
+
+  return { stores, loading, error, fetchStores }
+}
+```
+
+## Environment Variables
+
+### Admin Dashboard (.env)
+
+```
+VITE_SUPABASE_URL=https://xxxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJxxx...
+```
+
+### Mobile App (lib/config/supabase_config.dart)
+
+```dart
+static const String supabaseUrl = 'https://xxxxx.supabase.co';
+static const String supabaseAnonKey = 'eyJxxx...';
+```
+
+## Security Best Practices
+
+1. **Always use RLS**: Every table must have Row Level Security enabled
+2. **Use anon key in clients**: Never expose service role key
+3. **Validate inputs**: Use triggers or edge functions for business logic
+4. **Use policies**: Define who can read/write what
+5. **Hash sensitive data**: Use pgcrypto for encryption if needed
+
+## Common Commands
+
+### Supabase CLI
+
+```bash
+supabase start              # Start local dev
+supabase db push            # Push migrations
+supabase db reset           # Reset database
+supabase gen types typescript  # Generate types
+supabase functions deploy   # Deploy edge functions
+```
+
+### Admin Dashboard
+
+```bash
+npm run dev                 # Start dev server
+npm run build               # Build for production
+```
+
+### Mobile App
+
+```bash
+flutter pub get             # Get dependencies
+flutter run                 # Run app
+flutter build apk           # Build Android APK
+```
+
+## Critical QR System Rules
+
+### QR Code Formats (NEVER change these):
+
+- **Store QR:** `STORE:uuid-of-store`
+- **Product QR:** `PRODUCT:unique-alphanumeric-code`
+
+### QR Validation Rules:
+
+1. Always check QR format before processing
+2. Store QR must reference active store
+3. Product QR can only be scanned once
+4. Log every QR scan attempt (success or failure)
+5. Auto-fill data, never ask user to type store info
+
+### QR Generation Rules:
+
+1. Store QR uses the store's UUID
+2. Product QR uses format: `PRODUCT:VR-{timestamp}-{random}`
+3. Generate product QRs in batches (100-1000 per product)
+4. Each product QR is unique and single-use
+5. Store QR codes in database before printing
+
+### Security Rules:
+
+1. Validate QR on server side (Supabase)
+2. Check if product QR already scanned
+3. Verify store is active before allowing recycle
+4. Log suspicious activity (multiple failed scans)
+5. Rate limit QR scans per user
+
+## Development Workflow
+
+1. **Database changes**: Create migration in `supabase/migrations/`
+2. **Apply migration**: `supabase db push`
+3. **Generate types**: `supabase gen types typescript`
+4. **Update services**: Update TypeScript/Dart services
+5. **Test locally**: Use Supabase Studio (localhost:54323)
+6. **Deploy**: Push to remote Supabase project
+
+## Testing
+
+- **Database**: Use Supabase Studio for queries
+- **API**: Test directly with supabase-js
+- **Auth**: Use Supabase Auth UI for testing
+- **Edge Functions**: `supabase functions serve`
+
+## Priority Order
+
+1. ✅ Supabase setup (database, auth, storage)
+2. ✅ Admin dashboard basic setup
+3. ⏳ QR generation system (admin dashboard)
+4. ⏳ Client web basic pages (landing, auth)
+5. ⏳ QR scanning component (universal)
+6. ⏳ Recycling flow (auto-filled from QR)
+7. ⏳ Reward roulette logic
+8. ⏳ Points system
+9. ⏳ Mobile app (Flutter)
+10. ⏳ Integration testing
+11. ⏳ Production deployment
+
+## Three Applications
+
+### 1. Admin Dashboard (TailAdmin Vue)
+
+- Port: 5173
+- Users: Administrators, Store Managers
+- Features: Manage stores, products, rewards, generate QR codes, view analytics
+
+### 2. Client Web (Nuxt.js)
+
+- Port: 3000
+- Users: Public clients (no app installation needed)
+- Features: Scan QR, recycle, earn points, view rewards, find stores
+- Can be installed as PWA
+
+### 3. Mobile App (Flutter)
+
+- Platforms: Android + iOS
+- Users: Frequent users (better experience)
+- Features: All client web features + native QR scan, push notifications, offline mode
+
+All three connect to same Supabase backend.
+
+## Notes
+
+- Supabase provides auto-generated REST API
+- No need for custom backend server
+- Use Edge Functions for complex business logic
+- RLS handles authorization
+- Realtime subscriptions for live updates
+- PostGIS for geospatial queries
+- All IDs are UUIDs
+- Timestamps are automatically managed

@@ -1,0 +1,56 @@
+name: vape_recycling_app
+description: App móvil para reciclaje de vapes con incentivos
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Supabase
+  supabase_flutter: ^2.0.0
+  
+  # UI
+  cupertino_icons: ^1.0.6
+  flutter_svg: ^2.0.9
+  google_fonts: ^6.1.0
+  
+  # Estado
+  provider: ^6.1.1
+  get_it: ^7.6.4
+  
+  # QR
+  mobile_scanner: ^3.5.5
+  qr_flutter: ^4.1.0
+  
+  # Mapas y Ubicación
+  google_maps_flutter: ^2.5.3
+  geolocator: ^10.1.0
+  geocoding: ^2.1.1
+  
+  # Almacenamiento
+  shared_preferences: ^2.2.2
+  
+  # Utilidades
+  intl: ^0.19.0
+  url_launcher: ^6.2.2
+  permission_handler: ^11.1.0
+  connectivity_plus: ^5.0.2
+  cached_network_image: ^3.3.1
+  image_picker: ^1.0.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/animations/

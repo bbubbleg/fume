@@ -1,0 +1,29 @@
+{
+  "recommendations": [
+    // Vue + TypeScript
+    "vue.volar",
+    "vue.vscode-typescript-vue-plugin",
+
+    // Linting & Formatting
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+
+    // Tailwind CSS
+    "bradlc.vscode-tailwindcss",
+
+    // Flutter & Dart
+    "dart-code.dart-code",
+    "dart-code.flutter",
+
+    // Supabase
+    "supabase.supabase-vscode",
+
+    // Git
+    "eamodio.gitlens",
+
+    // Utilidades
+    "christian-kohler.path-intellisense",
+    "visualstudioexptteam.vscodeintellicode",
+    "ms-vscode.vscode-typescript-next"
+  ]
+}
