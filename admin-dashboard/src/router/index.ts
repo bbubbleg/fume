@@ -19,6 +19,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/stores/:id',
+      name: 'StoreDetails',
+      component: () => import('@/views/stores/StoreDetails.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/products',
       name: 'Products',
       component: () => import('@/views/products/ProductsList.vue'),

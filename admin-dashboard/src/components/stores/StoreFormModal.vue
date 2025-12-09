@@ -104,7 +104,7 @@ const formData = ref<StoreInsert>({
   longitude: 0,
   phone: '',
   email: '',
-  opening_hours: '',
+  opening_hours: null,
 })
 
 const submitting = ref(false)
@@ -124,7 +124,7 @@ onMounted(() => {
       longitude: props.store.longitude,
       phone: props.store.phone || '',
       email: props.store.email || '',
-      opening_hours: props.store.opening_hours || '',
+      opening_hours: props.store.opening_hours || null,
     }
   }
 })
@@ -135,18 +135,48 @@ async function handleSubmit() {
   submitting.value = true
 
   try {
-    // Validate coordinates
-    if (formData.value.latitude === 0 || formData.value.longitude === 0) {
-      error.value = 'Por favor ingresa coordenadas válidas'
+    // Validate name
+    if (!formData.value.name || formData.value.name.trim().length === 0) {
+      error.value = 'El nombre es requerido'
       return
     }
 
+    // Validate address
+    if (!formData.value.address || formData.value.address.trim().length === 0) {
+      error.value = 'La dirección es requerida'
+      return
+    }
+
+    // Validate latitude (-90 to 90)
+    const lat = Number(formData.value.latitude)
+    if (isNaN(lat) || lat < -90 || lat > 90) {
+      error.value = 'Latitud debe estar entre -90 y 90'
+      return
+    }
+
+    // Validate longitude (-180 to 180)
+    const lng = Number(formData.value.longitude)
+    if (isNaN(lng) || lng < -180 || lng > 180) {
+      error.value = 'Longitud debe estar entre -180 y 180'
+      return
+    }
+
+    // Round coordinates to 6 decimal places to prevent database overflow
+    const storeData = {
+      ...formData.value,
+      latitude: Number(lat.toFixed(6)),
+      longitude: Number(lng.toFixed(6))
+    }
+
+    console.log('Form submitted with data:', storeData)
+
     if (isEditing.value && props.store) {
       // Update existing store
-      await storesService.update(props.store.id, formData.value)
+      console.log('Updating store with ID:', props.store.id)
+      await storesService.update(props.store.id, storeData)
     } else {
       // Create new store
-      await storesService.create(formData.value)
+      await storesService.create(storeData)
     }
 
     emit('save')
@@ -163,13 +193,17 @@ async function handleSubmit() {
 <style scoped>
 .modal-overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 50;
+  z-index: 9999;
   padding: 1rem;
+  overflow-y: auto;
 }
 
 .modal-content {
@@ -182,6 +216,7 @@ async function handleSubmit() {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  margin: auto;
 }
 
 .modal-header {

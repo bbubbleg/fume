@@ -10,7 +10,7 @@ export interface Store {
   qr_code: string
   phone?: string
   email?: string
-  opening_hours?: string
+  opening_hours?: string | null
   status: 'active' | 'inactive' | 'maintenance'
   image_url?: string
   created_at: string
@@ -24,7 +24,7 @@ export interface StoreInsert {
   longitude: number
   phone?: string
   email?: string
-  opening_hours?: string
+  opening_hours?: string | null
 }
 
 // ============================================
@@ -82,15 +82,73 @@ export const storesService = {
    * Actualizar tienda
    */
   async update(id: string, updates: Partial<StoreInsert>) {
+    // Only allow updating specific fields that exist in database
+    const allowedFields = [
+      'name',
+      'address',
+      'latitude',
+      'longitude',
+      'phone',
+      'email',
+      'opening_hours',
+      'image_url',
+    ]
+    const filteredUpdates: Record<string, string | number | object | null> = {}
+
+    for (const key of allowedFields) {
+      if (key in updates) {
+        const value = (updates as Record<string, unknown>)[key]
+        // Convert empty string to null for nullable fields
+        if (value === '') {
+          filteredUpdates[key] = null
+        } else {
+          filteredUpdates[key] = value as string | number | object | null
+        }
+      }
+    }
+
+    console.log('Updating store:', id, 'with:', filteredUpdates)
+
     const { data, error } = await supabase
       .from('stores')
-      .update(updates)
+      .update(filteredUpdates)
       .eq('id', id)
       .select()
+
+    console.log('Update response - data:', data, 'error:', error)
+
+    if (error) {
+      console.error('Update error:', error)
+      throw error
+    }
+
+    // If data is an array with items, return the first element
+    if (Array.isArray(data) && data.length > 0) {
+      console.log('Returning updated store from response')
+      return data[0] as Store
+    }
+
+    // If data is not an array, return it
+    if (data && !Array.isArray(data)) {
+      console.log('Returning updated store (non-array response)')
+      return data as Store
+    }
+
+    // If update succeeded but empty array returned, fetch the store to confirm update
+    console.log('Empty response from update, fetching store to confirm')
+    const { data: fetchedData, error: fetchError } = await supabase
+      .from('stores')
+      .select()
+      .eq('id', id)
       .single()
 
-    if (error) throw error
-    return data as Store
+    if (fetchError) {
+      console.error('Fetch error:', fetchError)
+      throw fetchError
+    }
+
+    console.log('Fetched updated store:', fetchedData)
+    return fetchedData as Store
   },
 
   /**
