@@ -127,7 +127,7 @@
         <div class="inventory-section">
           <div class="section-header">
             <h2 class="section-title">Inventario de Recompensas</h2>
-            <button class="section-action">
+            <button class="section-action" @click="openRewardInventoryModal">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
               </svg>
@@ -196,17 +196,57 @@
       <button @click="goBack" class="btn-primary">Volver a tiendas</button>
     </div>
 
+    <!-- Reward Inventory Modal -->
+    <div v-if="showRewardModal" class="modal-overlay" @click.self="showRewardModal = false">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Agregar recompensa a la tienda</h3>
+          <button class="btn-close" @click="showRewardModal = false">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label class="field-label">Recompensa</label>
+            <select v-model="selectedRewardId" class="input" @change="onRewardChange">
+              <option value="">Selecciona una recompensa</option>
+              <option v-for="reward in rewardOptions" :key="reward.id" :value="reward.id">{{ reward.name }}</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Cantidad</label>
+            <input v-model.number="rewardQuantity" type="number" min="1" class="input" />
+          </div>
+
+          <div class="field checkbox-row">
+            <label class="checkbox">
+              <input type="checkbox" v-model="useGeneralInventory" />
+              <span>Descontar del inventario general</span>
+            </label>
+            <span class="general-qty">General disponible: {{ generalAvailable }}</span>
+          </div>
+
+          <div v-if="inventoryError" class="alert">{{ inventoryError }}</div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" @click="showRewardModal = false">Cancelar</button>
+          <button class="btn-primary" @click="saveRewardInventory">Guardar</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Modals -->
-    <StoreFormModal v-if="showEditModal" :store="store" @close="showEditModal = false" @save="handleSave" />
-    <QRCodeModal v-if="showQRModal" :store="store" @close="showQRModal = false" />
+    <StoreFormModal v-if="showEditModal && store" :store="store" @close="showEditModal = false" @save="handleSave" />
+    <QRCodeModal v-if="showQRModal && store" :store="store" @close="showQRModal = false" />
   </AdminLayout>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, defineOptions } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storesService, type Store } from '@/services/stores.service'
 import { storesExtendedService } from '@/services/stores-extended.service'
+import { rewardsService, type Reward } from '@/services/rewards.service'
+import { rewardInventoryService } from '@/services/reward-inventory.service'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import StoreFormModal from '@/components/stores/StoreFormModal.vue'
 import QRCodeModal from '@/components/stores/QRCodeModal.vue'
@@ -223,6 +263,7 @@ const store = ref<Store | null>(null)
 const loading = ref(true)
 const showEditModal = ref(false)
 const showQRModal = ref(false)
+const showRewardModal = ref(false)
 
 // Mock data - Replace with real API calls
 const stats = ref({
@@ -236,13 +277,20 @@ const inventory = ref<Array<{ id: string; name: string; points: number; category
   []
 )
 
+const rewardOptions = ref<Reward[]>([])
+const selectedRewardId = ref('')
+const rewardQuantity = ref<number>(1)
+const useGeneralInventory = ref(true)
+const generalAvailable = ref<number>(0)
+const inventoryError = ref('')
+
 const recentActivity = ref<Array<{ id: string; type: string; title: string; description: string; time: string }>>(
   []
 )
 
 // Lifecycle
 onMounted(async () => {
-  await loadStore()
+  await Promise.all([loadStore(), loadRewards()])
 })
 
 // Methods
@@ -269,6 +317,75 @@ async function loadStore() {
     console.error('Error loading store:', error)
   } finally {
     loading.value = false
+  }
+}
+
+async function loadRewards() {
+  try {
+    const rewards = await rewardsService.getAll()
+    rewardOptions.value = rewards.filter((r) => r.status === 'active')
+  } catch (error) {
+    console.error('Error loading rewards', error)
+  }
+}
+
+async function reloadInventory() {
+  if (!store.value) return
+  const storeInventory = await storesExtendedService.getStoreInventory(store.value.id)
+  inventory.value = storeInventory.map((i) => ({
+    id: i.id,
+    name: i.name,
+    points: i.points,
+    category: i.category,
+    stock: i.quantity,
+  }))
+}
+
+async function openRewardInventoryModal() {
+  inventoryError.value = ''
+  rewardQuantity.value = 1
+  selectedRewardId.value = ''
+  useGeneralInventory.value = true
+  generalAvailable.value = 0
+  showRewardModal.value = true
+}
+
+async function onRewardChange() {
+  if (!selectedRewardId.value) {
+    generalAvailable.value = 0
+    return
+  }
+  try {
+    generalAvailable.value = await rewardInventoryService.getGeneralQuantity(selectedRewardId.value)
+  } catch (error) {
+    console.error('Error loading general inventory', error)
+    generalAvailable.value = 0
+  }
+}
+
+async function saveRewardInventory() {
+  if (!store.value) return
+  inventoryError.value = ''
+  if (!selectedRewardId.value) {
+    inventoryError.value = 'Selecciona una recompensa'
+    return
+  }
+  if (!rewardQuantity.value || rewardQuantity.value <= 0) {
+    inventoryError.value = 'Ingresa una cantidad válida'
+    return
+  }
+
+  try {
+    if (useGeneralInventory.value) {
+      await rewardInventoryService.transferFromGeneral(selectedRewardId.value, store.value.id, rewardQuantity.value)
+    } else {
+      await rewardInventoryService.adjustStoreInventory(selectedRewardId.value, store.value.id, rewardQuantity.value)
+    }
+    await reloadInventory()
+    showRewardModal.value = false
+  } catch (error) {
+    console.error('Error updating inventory', error)
+    inventoryError.value = error instanceof Error ? error.message : 'No se pudo actualizar el inventario'
   }
 }
 
@@ -819,5 +936,120 @@ const getStatusText = (status: string) => {
   font-size: 0.8125rem;
   color: #9ca3af;
   white-space: nowrap;
+}
+
+/* Reward inventory modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1rem;
+}
+
+.modal-card {
+  background: #fff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header,
+.modal-footer {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.modal-footer {
+  border-top: 1px solid #e5e7eb;
+  border-bottom: none;
+}
+
+.modal-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.btn-close {
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #6b7280;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-label {
+  font-weight: 600;
+  color: #111827;
+}
+
+.input {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  background: #f9fafb;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.general-qty {
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.alert {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecdd3;
+  padding: 0.7rem;
+  border-radius: 10px;
+}
+
+.btn-primary {
+  background: #6366f1;
+  color: white;
+  border: none;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-secondary {
+  background: #f3f4f6;
+  color: #111827;
+  border: 1px solid #e5e7eb;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
 }
 </style>

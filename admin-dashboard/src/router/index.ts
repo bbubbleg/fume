@@ -31,15 +31,39 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/products/:id',
+      name: 'ProductDetail',
+      component: () => import('@/views/products/ProductDetailView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/rewards',
       name: 'Rewards',
       component: () => import('@/views/rewards/RewardsList.vue'),
       meta: { requiresAuth: true },
     },
     {
+      path: '/rewards/:id',
+      name: 'RewardDetail',
+      component: () => import('@/views/rewards/RewardDetailView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/users',
       name: 'Users',
       component: () => import('@/views/users/UsersList.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/clients',
+      name: 'Clients',
+      component: () => import('@/views/users/ClientsList.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/clients/:id',
+      name: 'ClientDetail',
+      component: () => import('@/views/users/ClientDetailView.vue'),
       meta: { requiresAuth: true },
     },
     {
@@ -61,15 +85,33 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/profile',
+      name: 'Profile',
+      component: () => import('@/views/Profile.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/settings',
       name: 'Settings',
       component: () => import('@/views/Settings.vue'),
       meta: { requiresAuth: true },
     },
     {
+      path: '/help',
+      name: 'Help',
+      component: () => import('@/views/Help.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/notifications',
+      name: 'Notifications',
+      component: () => import('@/views/Notifications.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/login',
       name: 'Login',
-      component: () => import('@/views/auth/Login.vue'),
+      component: () => import('@/views/Auth/Login.vue'),
     },
   ],
 })

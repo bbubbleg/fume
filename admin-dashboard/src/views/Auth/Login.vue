@@ -136,7 +136,7 @@
         <div class="mt-8 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl">
           <p class="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-2">🔐 Demo Credentials:</p>
           <div class="text-xs text-blue-800 dark:text-blue-400 space-y-1">
-            <p><strong>Email:</strong> admin@vaperecycle.com</p>
+            <p><strong>Email:</strong> admin@fumerecycle.com</p>
             <p><strong>Password:</strong> admin123</p>
           </div>
         </div>
@@ -149,18 +149,40 @@
       <!-- Decorative circles -->
       <div class="absolute top-20 right-20 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl"></div>
       <div class="absolute bottom-20 left-20 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"></div>
+      
+      <!-- Smoke Effects -->
+      <div class="absolute top-10 right-10 smoke-1">
+        <svg class="w-16 h-16 text-white/20" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 13L13.5 7.5C13.1 6.4 12 5.8 10.9 6.2C9.8 6.6 9.2 7.7 9.6 8.8L11.1 13.3L6.8 9H3V11H5.8L8.1 13.3L6.6 17.8C6.2 18.9 6.8 20 7.9 20.4C9 20.8 10.1 20.2 10.5 19.1L12 14.6L15.9 17.5V16.5C15.9 15.1 17.1 14 18.5 14C19.9 14 21 15.1 21 16.5S19.9 19 18.5 19H17V21H18.5C21 21 23 19 23 16.5S21 12 18.5 12C17.6 12 16.8 12.4 16.2 13L21 9Z"/>
+        </svg>
+      </div>
+      <div class="absolute top-32 right-32 smoke-2">
+        <svg class="w-12 h-12 text-white/15" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 13L13.5 7.5C13.1 6.4 12 5.8 10.9 6.2C9.8 6.6 9.2 7.7 9.6 8.8L11.1 13.3L6.8 9H3V11H5.8L8.1 13.3L6.6 17.8C6.2 18.9 6.8 20 7.9 20.4C9 20.8 10.1 20.2 10.5 19.1L12 14.6L15.9 17.5V16.5C15.9 15.1 17.1 14 18.5 14C19.9 14 21 15.1 21 16.5S19.9 19 18.5 19H17V21H18.5C21 21 23 19 23 16.5S21 12 18.5 12C17.6 12 16.8 12.4 16.2 13L21 9Z"/>
+        </svg>
+      </div>
+      <div class="absolute bottom-32 right-20 smoke-3">
+        <svg class="w-20 h-20 text-white/10" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 13L13.5 7.5C13.1 6.4 12 5.8 10.9 6.2C9.8 6.6 9.2 7.7 9.6 8.8L11.1 13.3L6.8 9H3V11H5.8L8.1 13.3L6.6 17.8C6.2 18.9 6.8 20 7.9 20.4C9 20.8 10.1 20.2 10.5 19.1L12 14.6L15.9 17.5V16.5C15.9 15.1 17.1 14 18.5 14C19.9 14 21 15.1 21 16.5S19.9 19 18.5 19H17V21H18.5C21 21 23 19 23 16.5S21 12 18.5 12C17.6 12 16.8 12.4 16.2 13L21 9Z"/>
+        </svg>
+      </div>
 
       <div class="relative z-10 text-center">
-        <!-- Logo/Icon -->
-        <div class="inline-flex items-center justify-center w-24 h-24 bg-blue-500 rounded-2xl mb-8 shadow-2xl">
-          <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z">
-            </path>
-          </svg>
+        <!-- FUMÉ Logo -->
+        <div class="mb-8">
+          <div class="flex items-center justify-center space-x-2 mb-4">
+            <!-- F -->
+            <span class="text-6xl font-bold text-white tracking-wider drop-shadow-lg">F</span>
+            <!-- U -->
+            <span class="text-6xl font-bold text-blue-100 tracking-wider drop-shadow-lg">U</span>
+            <!-- M -->
+            <span class="text-6xl font-bold text-blue-200 tracking-wider drop-shadow-lg">M</span>
+            <!-- É -->
+            <span class="text-6xl font-bold text-blue-300 tracking-wider drop-shadow-lg">É</span>
+          </div>
         </div>
 
-        <h2 class="text-5xl font-bold text-white mb-4">🌿 VapeRecycle</h2>
+        <h2 class="text-4xl font-bold text-white mb-4">FumeRecycle</h2>
         <p class="text-xl text-blue-100 mb-2">Admin Dashboard</p>
         <p class="text-blue-200 max-w-md mx-auto">
           Manage your recycling stores, users, and rewards in one powerful platform
@@ -171,12 +193,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineOptions } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-
-defineOptions({
-  name: 'LoginView'
-})
 
 const router = useRouter()
 const email = ref('')
@@ -192,7 +210,7 @@ async function handleLogin() {
 
   try {
     // Demo credentials check
-    if (email.value === 'admin@vaperecycle.com' && password.value === 'admin123') {
+    if (email.value === 'admin@fumerecycle.com' && password.value === 'admin123') {
       // Placeholder: Store token and redirect
       localStorage.setItem('supabase.auth.token', 'demo-admin-token')
       router.push('/')
@@ -207,3 +225,73 @@ async function handleLogin() {
   }
 }
 </script>
+
+<style scoped>
+/* Smoke animations */
+@keyframes float-smoke-1 {
+  0% { 
+    opacity: 0.2; 
+    transform: translateY(0) translateX(0) rotate(0deg); 
+  }
+  33% { 
+    opacity: 0.1; 
+    transform: translateY(-15px) translateX(5px) rotate(5deg); 
+  }
+  66% { 
+    opacity: 0.15; 
+    transform: translateY(-5px) translateX(-3px) rotate(-3deg); 
+  }
+  100% { 
+    opacity: 0.2; 
+    transform: translateY(0) translateX(0) rotate(0deg); 
+  }
+}
+
+@keyframes float-smoke-2 {
+  0% { 
+    opacity: 0.15; 
+    transform: translateY(0) translateX(0) rotate(0deg); 
+  }
+  50% { 
+    opacity: 0.05; 
+    transform: translateY(-20px) translateX(-8px) rotate(-8deg); 
+  }
+  100% { 
+    opacity: 0.15; 
+    transform: translateY(0) translateX(0) rotate(0deg); 
+  }
+}
+
+@keyframes float-smoke-3 {
+  0% { 
+    opacity: 0.1; 
+    transform: translateY(0) translateX(0) rotate(0deg); 
+  }
+  25% { 
+    opacity: 0.05; 
+    transform: translateY(-10px) translateX(3px) rotate(3deg); 
+  }
+  75% { 
+    opacity: 0.08; 
+    transform: translateY(-25px) translateX(-5px) rotate(-5deg); 
+  }
+  100% { 
+    opacity: 0.1; 
+    transform: translateY(0) translateX(0) rotate(0deg); 
+  }
+}
+
+.smoke-1 {
+  animation: float-smoke-1 8s ease-in-out infinite;
+}
+
+.smoke-2 {
+  animation: float-smoke-2 12s ease-in-out infinite;
+  animation-delay: 2s;
+}
+
+.smoke-3 {
+  animation: float-smoke-3 10s ease-in-out infinite;
+  animation-delay: 4s;
+}
+</style>

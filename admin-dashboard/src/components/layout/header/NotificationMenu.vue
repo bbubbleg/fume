@@ -59,7 +59,7 @@
       </div>
 
       <ul class="flex flex-col h-auto overflow-y-auto custom-scrollbar">
-        <li v-for="notification in notifications" :key="notification.id" @click="handleItemClick">
+        <li v-for="notification in notifications" :key="notification.id" @click="(event) => handleItemClick(event, notification)">
           <a
             class="flex gap-3 rounded-lg border-b border-gray-100 p-3 px-4.5 py-3 hover:bg-gray-100 dark:border-gray-800 dark:hover:bg-white/5"
             href="#"
@@ -106,100 +106,25 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-import { RouterLink } from 'vue-router'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
+import { userService } from '@/services/user.service'
 
+const router = useRouter()
 const dropdownOpen = ref(false)
-const notifying = ref(true)
 const dropdownRef = ref(null)
+const notifications = ref([])
+const loading = ref(false)
 
-const notifications = ref([
-  {
-    id: 1,
-    userName: 'Terry Franci',
-    userImage: '/images/user/user-02.jpg',
-    action: 'requests permission to change',
-    project: 'Project - Nganter App',
-    type: 'Project',
-    time: '5 min ago',
-    status: 'online',
-  },
-  {
-    id: 2,
-    userName: 'Terry Franci',
-    userImage: '/images/user/user-03.jpg',
-    action: 'requests permission to change',
-    project: 'Project - Nganter App',
-    type: 'Project',
-    time: '5 min ago',
-    status: 'offline',
-  },
-  {
-    id: 3,
-    userName: 'Terry Franci',
-    userImage: '/images/user/user-04.jpg',
-    action: 'requests permission to change',
-    project: 'Project - Nganter App',
-    type: 'Project',
-    time: '5 min ago',
-    status: 'online',
-  },
-  {
-    id: 4,
-    userName: 'Terry Franci',
-    userImage: '/images/user/user-05.jpg',
-    action: 'requests permission to change',
-    project: 'Project - Nganter App',
-    type: 'Project',
-    time: '5 min ago',
-    status: 'online',
-  },
-  {
-    id: 5,
-    userName: 'Terry Franci',
-    userImage: '/images/user/user-06.jpg',
-    action: 'requests permission to change',
-    project: 'Project - Nganter App',
-    type: 'Project',
-    time: '5 min ago',
-    status: 'offline',
-  },
-  {
-    id: 6,
-    userName: 'Terry Franci',
-    userImage: '/images/user/user-07.jpg',
-    action: 'requests permission to change',
-    project: 'Project - Nganter App',
-    type: 'Project',
-    time: '5 min ago',
-    status: 'online',
-  },
-  {
-    id: 7,
-    userName: 'Terry Franci',
-    userImage: '/images/user/user-08.jpg',
-    action: 'requests permission to change',
-    project: 'Project - Nganter App',
-    type: 'Project',
-    time: '5 min ago',
-    status: 'online',
-  },
-  {
-    id: 7,
-    userName: 'Terry Franci',
-    userImage: '/images/user/user-09.jpg',
-    action: 'requests permission to change',
-    project: 'Project - Nganter App',
-    type: 'Project',
-    time: '5 min ago',
-    status: 'online',
-  },
-  // Add more notifications here...
-])
+const notifying = computed(() => 
+  notifications.value.some(n => !n.read)
+)
 
-const toggleDropdown = () => {
+const toggleDropdown = async () => {
   dropdownOpen.value = !dropdownOpen.value
-  notifying.value = false
+  if (dropdownOpen.value && notifications.value.length === 0) {
+    await loadNotifications()
+  }
 }
 
 const closeDropdown = () => {
@@ -212,22 +137,58 @@ const handleClickOutside = (event) => {
   }
 }
 
-const handleItemClick = (event) => {
+async function loadNotifications() {
+  loading.value = true
+  try {
+    const realNotifications = await userService.getNotifications(8)
+    // Transform to match template structure
+    notifications.value = realNotifications.map((n, index) => ({
+      id: n.id,
+      userName: 'Sistema',
+      userImage: `/images/user/user-0${(index % 8) + 2}.jpg`, // Use existing avatar images
+      action: n.message,
+      project: '',
+      type: n.type,
+      time: formatTimeAgo(n.created_at),
+      status: 'online',
+      read: n.read,
+      action_url: n.action_url
+    }))
+  } catch (error) {
+    console.error('Error loading notifications:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+function formatTimeAgo(dateString) {
+  const date = new Date(dateString)
+  const now = new Date()
+  const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60))
+  
+  if (diffInMinutes < 1) return 'Ahora'
+  if (diffInMinutes < 60) return `Hace ${diffInMinutes} min`
+  if (diffInMinutes < 1440) return `Hace ${Math.floor(diffInMinutes / 60)} h`
+  return `Hace ${Math.floor(diffInMinutes / 1440)} días`
+}
+
+const handleItemClick = (event, notification) => {
   event.preventDefault()
-  // Handle the item click action here
-  console.log('Notification item clicked')
+  if (notification?.action_url) {
+    router.push(notification.action_url)
+  }
   closeDropdown()
 }
 
 const handleViewAllClick = (event) => {
   event.preventDefault()
-  // Handle the "View All Notification" action here
-  console.log('View All Notifications clicked')
+  router.push('/notifications')
   closeDropdown()
 }
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
+  loadNotifications()
 })
 
 onUnmounted(() => {
