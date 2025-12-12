@@ -1,0 +1,107 @@
+## General
+.DS_Store
+*.log
+*.tmp
+*.swp
+.idea/
+.history/
+.cache/
+.temp/
+.fleet/
+
+## Git
+.git-credentials
+.gitconfig.local
+
+## Env files (root and all subfolders)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+## Node/JS (all packages: admin-dashboard, client-web, etc.)
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+out/
+**/out/
+coverage/
+**/coverage/
+.nyc_output/
+**/.nyc_output/
+.turbo/
+**/.turbo/
+
+## Vite/Nuxt/Next
+.vite/
+**/.vite/
+.nuxt/
+**/.nuxt/
+.output/
+**/.output/
+.next/
+**/.next/
+.vercel/
+**/.vercel/
+
+## PNPM/Yarn/npm
+pnpm-lock.yaml
+yarn-error.log
+yarn.lock
+package-lock.json
+
+## Flutter/Dart
+.dart_tool/
+**/.dart_tool/
+.packages
+**/.packages
+build/
+**/build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+pubspec.lock
+
+## Android
+**/android/.gradle/
+**/android/local.properties
+**/android/key.properties
+**/android/app/*.keystore
+**/android/app/*.jks
+
+## iOS
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/.generated/
+
+## macOS
+**/macos/Flutter/ephemeral/
+**/macos/Flutter/GeneratedPluginRegistrant.swift
+
+## Web (generated)
+**/web/.dart_tool/
+**/web/manifest.json
+
+## Xcode
+**/*.xcuserdatad/
+**/*.xcworkspace/xcuserdata/
+**/*.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+
+## VS Code
+.vscode/
+**/.vscode/
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+## Supabase
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+supabase/.env.*
