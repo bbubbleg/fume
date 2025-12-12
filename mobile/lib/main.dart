@@ -5,10 +5,10 @@ import 'screens/home/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Inicializar Supabase
   await SupabaseService.initialize();
-  
+
   runApp(const MyApp());
 }
 

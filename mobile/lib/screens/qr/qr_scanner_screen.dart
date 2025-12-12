@@ -20,7 +20,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
   void _handleBarcode(BarcodeCapture capture) {
     if (!_isScanning) return;
-    
+
     final List<Barcode> barcodes = capture.barcodes;
     if (barcodes.isEmpty) return;
 
@@ -31,13 +31,13 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
     // Extract store ID from QR code
     String? storeId;
-    
+
     // Try STORE:{id} format
     final match1 = RegExp(r'STORE:(.+)').firstMatch(code);
     if (match1 != null) {
       storeId = match1.group(1)?.trim();
     }
-    
+
     // Try fume://store/{id} format
     if (storeId == null) {
       final match2 = RegExp(r'fume://store/(.+)').firstMatch(code);
@@ -45,7 +45,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
         storeId = match2.group(1)?.trim();
       }
     }
-    
+
     // Try plain UUID
     if (storeId == null && RegExp(r'^[0-9a-f-]{36}$').hasMatch(code.trim())) {
       storeId = code.trim();
@@ -120,7 +120,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
             right: 0,
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.7),
                   borderRadius: BorderRadius.circular(24),

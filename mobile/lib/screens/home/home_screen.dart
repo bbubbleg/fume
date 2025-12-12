@@ -35,7 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
             .select()
             .eq('id', user.id)
             .single();
-        
+
         _profile = Profile.fromJson(data);
 
         await Future.wait([
@@ -69,19 +69,19 @@ class _HomeScreenState extends State<HomeScreen> {
     if (user == null) return;
     // Pull recent points history
     final pointsRows = await SupabaseService.client
-      .from('points_history')
-      .select('points_delta,reason,created_at')
-      .eq('user_id', user.id)
-      .order('created_at', ascending: false)
-      .limit(10);
+        .from('points_history')
+        .select('points_delta,reason,created_at')
+        .eq('user_id', user.id)
+        .order('created_at', ascending: false)
+        .limit(10);
 
     // Pull recent recycle logs
     final recycleRows = await SupabaseService.client
-      .from('recycle_logs')
-      .select('product_id,reward_won,created_at')
-      .eq('user_id', user.id)
-      .order('created_at', ascending: false)
-      .limit(10);
+        .from('recycle_logs')
+        .select('product_id,reward_won,created_at')
+        .eq('user_id', user.id)
+        .order('created_at', ascending: false)
+        .limit(10);
 
     final merged = [
       ...List<Map<String, dynamic>>.from(pointsRows).map((e) => {
@@ -105,8 +105,10 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     merged.sort((a, b) {
-      final ad = DateTime.tryParse(a['created_at'] ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
-      final bd = DateTime.tryParse(b['created_at'] ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
+      final ad = DateTime.tryParse(a['created_at'] ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0);
+      final bd = DateTime.tryParse(b['created_at'] ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0);
       return bd.compareTo(ad);
     });
     _history = merged.take(10).toList();
@@ -183,7 +185,9 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 8),
 
             // Points Card
-            _PointsCard(points: points, onScan: () => setState(() => _currentIndex = 1)),
+            _PointsCard(
+                points: points,
+                onScan: () => setState(() => _currentIndex = 1)),
             const SizedBox(height: 16),
 
             _SectionTitle('Recompensas disponibles'),
@@ -262,7 +266,8 @@ class _PointsCard extends StatelessWidget {
               value: (points % 200) / 200,
               minHeight: 8,
               backgroundColor: Colors.grey[200],
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
+              valueColor:
+                  const AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
             ),
           ),
           const SizedBox(height: 6),
@@ -338,7 +343,8 @@ class _RewardsList extends StatelessWidget {
                   color: Colors.grey[100],
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.card_giftcard, color: Color(0xFF2563EB)),
+                child:
+                    const Icon(Icons.card_giftcard, color: Color(0xFF2563EB)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -347,18 +353,21 @@ class _RewardsList extends StatelessWidget {
                   children: [
                     Text(
                       r['name'] ?? 'Recompensa',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${r['points_required'] ?? 0} pts',
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                      style:
+                          const TextStyle(fontSize: 12, color: Colors.black54),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: canRedeem ? const Color(0xFF10B981) : Colors.grey[200],
                   borderRadius: BorderRadius.circular(10),
@@ -412,12 +421,14 @@ class _HistoryList extends StatelessWidget {
                   children: [
                     Text(
                       h['title'] ?? 'Actividad',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       h['subtitle'] ?? '',
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                      style:
+                          const TextStyle(fontSize: 12, color: Colors.black54),
                     ),
                   ],
                 ),

@@ -40,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
         _emailController.text.trim(),
         _passwordController.text,
       );
-      
+
       if (mounted) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const HomeScreen()),
@@ -76,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
                 const SizedBox(height: 48),
-                
+
                 // Login Card
                 Container(
                   padding: const EdgeInsets.all(32),
@@ -102,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      
+
                       // Email
                       TextField(
                         controller: _emailController,
@@ -118,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         enabled: !_isLoading,
                       ),
                       const SizedBox(height: 16),
-                      
+
                       // Password
                       TextField(
                         controller: _passwordController,
@@ -134,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         enabled: !_isLoading,
                       ),
                       const SizedBox(height: 24),
-                      
+
                       // Error Message
                       if (_errorMessage != null)
                         Container(
@@ -153,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ),
-                      
+
                       // Login Button
                       SizedBox(
                         width: double.infinity,
@@ -174,7 +174,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   width: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                        Colors.white),
                                   ),
                                 )
                               : const Text(
