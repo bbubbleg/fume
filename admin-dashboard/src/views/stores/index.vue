@@ -6,7 +6,9 @@
         <div class="header-content">
           <div class="header-icon">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+              </path>
             </svg>
           </div>
           <h1 class="page-title">Gestión de Tiendas</h1>
@@ -14,7 +16,8 @@
         <div class="header-actions">
           <button @click="showImportModal = true" class="header-btn header-btn-secondary">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
             </svg>
             Importar Excel
           </button>
@@ -31,15 +34,11 @@
       <div class="search-container">
         <div class="search-wrapper">
           <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
           </svg>
-          <input 
-            v-model="searchQuery" 
-            @input="handleSearch" 
-            type="text" 
-            placeholder="Buscar por nombre, dirección..."
-            class="search-input" 
-          />
+          <input v-model="searchQuery" @input="handleSearch" type="text" placeholder="Buscar por nombre, dirección..."
+            class="search-input" />
         </div>
       </div>
 
@@ -78,20 +77,11 @@
               <tr class="column-filters">
                 <th></th>
                 <th>
-                  <input 
-                    v-model="nameFilter" 
-                    type="text" 
-                    placeholder="Filtrar nombre"
-                    class="column-filter-input"
-                  />
+                  <input v-model="nameFilter" type="text" placeholder="Filtrar nombre" class="column-filter-input" />
                 </th>
                 <th>
-                  <input 
-                    v-model="addressFilter" 
-                    type="text" 
-                    placeholder="Filtrar dirección"
-                    class="column-filter-input"
-                  />
+                  <input v-model="addressFilter" type="text" placeholder="Filtrar dirección"
+                    class="column-filter-input" />
                 </th>
                 <th></th>
                 <th></th>
@@ -99,14 +89,17 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(store, idx) in filteredStores" :key="store.id" class="table-row" @click="viewStoreDetails(store.id)">
+              <tr v-for="(store, idx) in filteredStores" :key="store.id" class="table-row"
+                @click="viewStoreDetails(store.id)">
                 <td class="col-index">{{ idx + 1 }}</td>
                 <td>
                   <div class="store-info">
                     <div class="store-name">{{ store.name }}</div>
                     <div v-if="store.phone" class="store-phone">
                       <svg class="phone-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z">
+                        </path>
                       </svg>
                       {{ store.phone }}
                     </div>
@@ -131,30 +124,25 @@
                   <div class="action-buttons">
                     <button @click="showQRModal(store)" class="action-btn action-btn-qr" title="Ver QR Code">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z">
+                        </path>
                       </svg>
                     </button>
                     <button @click="editStore(store)" class="action-btn action-btn-edit" title="Editar">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                        </path>
                       </svg>
                     </button>
-                    <button
-                      v-if="store.status === 'active'"
-                      @click="toggleStatus(store)"
-                      class="action-btn action-btn-deactivate"
-                      title="Desactivar"
-                    >
+                    <button v-if="store.status === 'active'" @click="toggleStatus(store)"
+                      class="action-btn action-btn-deactivate" title="Desactivar">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6"></path>
                       </svg>
                     </button>
-                    <button
-                      v-else
-                      @click="toggleStatus(store)"
-                      class="action-btn action-btn-activate"
-                      title="Activar"
-                    >
+                    <button v-else @click="toggleStatus(store)" class="action-btn action-btn-activate" title="Activar">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                       </svg>
@@ -170,7 +158,9 @@
         <div v-if="stores.length === 0" class="empty-state">
           <div class="empty-icon">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+              </path>
             </svg>
           </div>
           <p class="empty-title">No hay tiendas registradas</p>
@@ -463,16 +453,16 @@ const getStatusText = (status: string) => {
   font-size: 0.9375rem;
   color: #1f2937;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 
-              0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 2px 4px -1px rgba(0, 0, 0, 0.03);
 }
 
 .search-input:focus {
   outline: none;
   background: rgba(255, 255, 255, 0.85);
   border-color: rgba(99, 102, 241, 0.3);
-  box-shadow: 0 4px 12px -1px rgba(99, 102, 241, 0.1), 
-              0 2px 6px -1px rgba(99, 102, 241, 0.05);
+  box-shadow: 0 4px 12px -1px rgba(99, 102, 241, 0.1),
+    0 2px 6px -1px rgba(99, 102, 241, 0.05);
 }
 
 .search-input::placeholder {
@@ -563,6 +553,7 @@ const getStatusText = (status: string) => {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -576,8 +567,8 @@ const getStatusText = (status: string) => {
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 
-              0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 2px 4px -1px rgba(0, 0, 0, 0.03);
 }
 
 .table-wrapper {
@@ -695,6 +686,7 @@ const getStatusText = (status: string) => {
   font-size: 0.8125rem;
   font-weight: 500;
 }
+
 /* Status Badge */
 .status-badge {
   display: inline-flex;

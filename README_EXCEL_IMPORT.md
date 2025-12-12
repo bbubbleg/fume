@@ -3,18 +3,23 @@
 ## 🚀 COMIENZA AQUÍ
 
 ### Para usuarios que quieren usar el sistema:
+
 → Lee **`EXCEL_TEMPLATES_SUMMARY.md`** (Este es tu punto de partida)
 
 ### Para usuarios que quieren entender el sistema visualmente:
+
 → Lee **`TEMPLATES_DOWNLOAD_GUIDE.md`** (Incluye diagramas y flujos)
 
 ### Para desarrolladores que quieren entender la implementación técnica:
+
 → Lee **`EXCEL_IMPORT_IMPLEMENTATION.md`** (Código, arquitectura, métodos)
 
 ### Para especificación del formato Excel:
+
 → Lee **`IMPORT_STORES_FORMAT.md`** (Validaciones, rangos, ejemplos)
 
 ### Para ver exactamente qué cambió:
+
 → Lee **`ULTIMO_UPDATE.md`** (Resumen de cambios)
 
 ---
@@ -22,8 +27,10 @@
 ## 📖 Índice de Documentos
 
 ### 1. **EXCEL_TEMPLATES_SUMMARY.md** (⭐ LÉEME PRIMERO)
+
 **Para:** Usuarios Admin que quieren usar la función  
 **Contenido:**
+
 - ¿Qué se implementó?
 - Cómo usar los templates
 - Estructura del Excel
@@ -36,8 +43,10 @@
 ---
 
 ### 2. **TEMPLATES_DOWNLOAD_GUIDE.md** (Guía Visual)
+
 **Para:** Usuarios que prefieren guías visuales  
 **Contenido:**
+
 - Diagramas de flujo
 - Interface visual del modal
 - Estructura del Excel con tablas
@@ -50,8 +59,10 @@
 ---
 
 ### 3. **EXCEL_IMPORT_IMPLEMENTATION.md** (Documentación Técnica)
+
 **Para:** Desarrolladores  
 **Contenido:**
+
 - Archivos creados/modificados
 - Funciones y su uso
 - Código de ejemplo
@@ -65,8 +76,10 @@
 ---
 
 ### 4. **IMPORT_STORES_FORMAT.md** (Especificación)
+
 **Para:** Referencia técnica  
 **Contenido:**
+
 - Columnas requeridas (tabla detallada)
 - Validaciones obligatorias
 - Ejemplo correcto (CSV format)
@@ -80,8 +93,10 @@
 ---
 
 ### 5. **ULTIMO_UPDATE.md** (Cambios Recientes)
+
 **Para:** Team leads, integradores  
 **Contenido:**
+
 - Resumen de qué se implementó
 - Archivos creados y modificados
 - Cómo usar (quick start)
@@ -96,6 +111,7 @@
 ## 🎯 Guía Rápida por Rol
 
 ### 👤 Admin/Usuario Final
+
 ```
 1. Lee: EXCEL_TEMPLATES_SUMMARY.md
 2. Abre Admin Dashboard → Tiendas → Importar Excel
@@ -104,6 +120,7 @@
 ```
 
 ### 👨‍💼 Project Manager
+
 ```
 1. Lee: ULTIMO_UPDATE.md
 2. Lee: TEMPLATES_DOWNLOAD_GUIDE.md (para presentar a users)
@@ -111,6 +128,7 @@
 ```
 
 ### 👨‍💻 Developer
+
 ```
 1. Lee: EXCEL_IMPORT_IMPLEMENTATION.md
 2. Revisa código en:
@@ -121,6 +139,7 @@
 ```
 
 ### 📊 Data Analyst
+
 ```
 1. Lee: IMPORT_STORES_FORMAT.md
 2. Entiende estructura y validaciones
@@ -132,6 +151,7 @@
 ## 🔗 Archivos de Código
 
 ### Creados (NUEVOS):
+
 ```
 admin-dashboard/src/utils/stores-import.ts
 └─ STORES_IMPORT_TEMPLATE (constante)
@@ -146,6 +166,7 @@ admin-dashboard/src/utils/generate-excel-template.ts
 ```
 
 ### Modificados:
+
 ```
 admin-dashboard/src/components/stores/ImportExcelModal.vue
 └─ Agregados botones de descarga
@@ -158,13 +179,16 @@ admin-dashboard/src/components/stores/ImportExcelModal.vue
 ## 📋 Checklist de Lectura
 
 ### Mínimo necesario:
+
 - [ ] EXCEL_TEMPLATES_SUMMARY.md
 
 ### Para entender bien:
+
 - [ ] EXCEL_TEMPLATES_SUMMARY.md
 - [ ] TEMPLATES_DOWNLOAD_GUIDE.md
 
 ### Completo:
+
 - [ ] EXCEL_TEMPLATES_SUMMARY.md
 - [ ] TEMPLATES_DOWNLOAD_GUIDE.md
 - [ ] EXCEL_IMPORT_IMPLEMENTATION.md
@@ -177,29 +201,29 @@ admin-dashboard/src/components/stores/ImportExcelModal.vue
 
 ### Los dos templates disponibles:
 
-| Template | Contenido | Uso |
-|----------|-----------|-----|
+| Template                | Contenido                 | Uso                   |
+| ----------------------- | ------------------------- | --------------------- |
 | **📋 Ejemplo Completo** | 5 tiendas + instrucciones | Ver el formato exacto |
-| **📝 Plantilla Vacía** | 20 filas vacías | Importar masivo |
+| **📝 Plantilla Vacía**  | 20 filas vacías           | Importar masivo       |
 
 ### Estructura Excel requerida:
 
-| Campo | Tipo | Rango | Requerido |
-|-------|------|-------|-----------|
-| Nombre | Texto | - | ✅ |
-| Dirección | Texto | - | ✅ |
-| Latitud | Número | -90 a 90 | ✅ |
-| Longitud | Número | -180 a 180 | ✅ |
-| Teléfono | Texto | - | ❌ |
+| Campo     | Tipo   | Rango      | Requerido |
+| --------- | ------ | ---------- | --------- |
+| Nombre    | Texto  | -          | ✅        |
+| Dirección | Texto  | -          | ✅        |
+| Latitud   | Número | -90 a 90   | ✅        |
+| Longitud  | Número | -180 a 180 | ✅        |
+| Teléfono  | Texto  | -          | ❌        |
 
 ### Herramientas útiles:
 
-| Tarea | Herramienta | Link |
-|-------|----------|------|
-| Obtener coordenadas | Google Maps | https://www.google.com/maps |
-| Alternativa 1 | LatLong.net | https://www.latlong.net/ |
-| Alternativa 2 | Geolocation.co | https://www.geolocation.co/ |
-| Alternativa 3 | Google Earth | https://earth.google.com/ |
+| Tarea               | Herramienta    | Link                        |
+| ------------------- | -------------- | --------------------------- |
+| Obtener coordenadas | Google Maps    | https://www.google.com/maps |
+| Alternativa 1       | LatLong.net    | https://www.latlong.net/    |
+| Alternativa 2       | Geolocation.co | https://www.geolocation.co/ |
+| Alternativa 3       | Google Earth   | https://earth.google.com/   |
 
 ---
 
@@ -211,7 +235,7 @@ admin-dashboard/src/components/stores/ImportExcelModal.vue
 ✅ Documentación completa  
 ✅ Interfaz integrada en el admin  
 ✅ Sin errores de compilación  
-✅ TypeScript type-safe  
+✅ TypeScript type-safe
 
 ---
 
@@ -248,6 +272,6 @@ Si tienes preguntas:
 
 **Última actualización:** 2024  
 **Versión:** 1.0  
-**Estado:** ✅ Completado  
+**Estado:** ✅ Completado
 
 **¡Disfruta el nuevo sistema! 🎉**

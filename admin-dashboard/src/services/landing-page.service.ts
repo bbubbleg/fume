@@ -37,7 +37,9 @@ const fetchRemoteContent = async (): Promise<LandingPageContent> => {
   return configCache
 }
 
-const getMergedContent = async (updates: Partial<LandingPageContent>): Promise<LandingPageContent> => {
+const getMergedContent = async (
+  updates: Partial<LandingPageContent>,
+): Promise<LandingPageContent> => {
   const current = configCache ?? (await fetchRemoteContent())
   return { ...current, ...updates }
 }
@@ -55,10 +57,7 @@ const executePendingUpdate = async () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data, error } = await (supabase as any)
       .from('site_content')
-      .upsert(
-        { page_key: PAGE_KEY, content: merged },
-        { onConflict: 'page_key' }
-      )
+      .upsert({ page_key: PAGE_KEY, content: merged }, { onConflict: 'page_key' })
       .select('content, updated_at')
       .single()
 
@@ -105,10 +104,7 @@ export const landingPageService = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data, error } = await (supabase as any)
       .from('site_content')
-      .upsert(
-        { page_key: PAGE_KEY, content: merged },
-        { onConflict: 'page_key' }
-      )
+      .upsert({ page_key: PAGE_KEY, content: merged }, { onConflict: 'page_key' })
       .select('content, updated_at')
       .single()
 

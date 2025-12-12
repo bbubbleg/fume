@@ -17,4 +17,15 @@ class SupabaseService {
   static User? get currentUser => client.auth.currentUser;
   
   static Stream<AuthState> get authStateChanges => client.auth.onAuthStateChange;
+
+  static Future<AuthResponse> signIn(String email, String password) async {
+    return await client.auth.signInWithPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  static Future<void> signOut() async {
+    await client.auth.signOut();
+  }
 }

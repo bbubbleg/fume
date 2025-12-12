@@ -190,11 +190,11 @@ async function parseExcel(file: File) {
     const headers = headersRaw.map(normalize)
 
     // Mapear índices por nombre esperado
-    const idxNombre = headers.findIndex((h) => ['nombre','name'].includes(h))
-    const idxDireccion = headers.findIndex((h) => ['direccion','address','direccion completa'].includes(h))
-    const idxLat = headers.findIndex((h) => ['latitud','lat','latitude'].includes(h))
-    const idxLng = headers.findIndex((h) => ['longitud','lng','long','longitude'].includes(h))
-    const idxTel = headers.findIndex((h) => ['telefono','phone'].includes(h))
+    const idxNombre = headers.findIndex((h) => ['nombre', 'name'].includes(h))
+    const idxDireccion = headers.findIndex((h) => ['direccion', 'address', 'direccion completa'].includes(h))
+    const idxLat = headers.findIndex((h) => ['latitud', 'lat', 'latitude'].includes(h))
+    const idxLng = headers.findIndex((h) => ['longitud', 'lng', 'long', 'longitude'].includes(h))
+    const idxTel = headers.findIndex((h) => ['telefono', 'phone'].includes(h))
 
     if (idxNombre === -1 || idxDireccion === -1 || idxLat === -1 || idxLng === -1) {
       error.value = 'Encabezados no reconocidos. Asegúrate de usar: Nombre, Dirección, Latitud, Longitud (Teléfono opcional).'

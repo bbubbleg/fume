@@ -283,14 +283,16 @@ export const storesExtendedService = {
     try {
       const { data, error } = await supabase
         .from('recycle_logs')
-        .select(`
+        .select(
+          `
           id,
           created_at,
           reward_won,
           profiles (full_name, dni),
           vape_products (model, brand, image_url),
           rewards!recycle_logs_reward_won_fkey (name)
-        `)
+        `,
+        )
         .eq('store_id', storeId)
         .order('created_at', { ascending: false })
         .limit(limit)
