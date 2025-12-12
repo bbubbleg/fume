@@ -30,6 +30,18 @@ export interface ActivityItem {
   created_at: string
 }
 
+export interface StoreRecycleRow {
+  id: string
+  created_at: string
+  user_full_name: string | null
+  user_dni: string | null
+  product_model: string | null
+  product_brand: string | null
+  product_image_url: string | null
+  won: boolean
+  reward_name: string | null
+}
+
 // ============================================
 // EXTENDED STORE SERVICE
 // ============================================
@@ -260,6 +272,52 @@ export const storesExtendedService = {
         .slice(0, limit)
     } catch (error) {
       console.error('Error fetching activity:', error)
+      return []
+    }
+  },
+
+  /**
+   * Detailed recycle history for a store
+   */
+  async getStoreRecycleHistory(storeId: string, limit = 50): Promise<StoreRecycleRow[]> {
+    try {
+      const { data, error } = await supabase
+        .from('recycle_logs')
+        .select(`
+          id,
+          created_at,
+          reward_won,
+          profiles (full_name, dni),
+          vape_products (model, brand, image_url),
+          rewards!recycle_logs_reward_won_fkey (name)
+        `)
+        .eq('store_id', storeId)
+        .order('created_at', { ascending: false })
+        .limit(limit)
+
+      if (error) {
+        console.error('Error fetching recycle history:', error)
+        return []
+      }
+
+      const rows: StoreRecycleRow[] = []
+      data?.forEach((row: any) => {
+        rows.push({
+          id: row.id,
+          created_at: row.created_at,
+          user_full_name: row.profiles?.full_name || null,
+          user_dni: row.profiles?.dni || null,
+          product_model: row.vape_products?.model || null,
+          product_brand: row.vape_products?.brand || null,
+          product_image_url: row.vape_products?.image_url || null,
+          won: !!row.reward_won,
+          reward_name: row.rewards?.name || null,
+        })
+      })
+
+      return rows
+    } catch (error) {
+      console.error('Error in getStoreRecycleHistory:', error)
       return []
     }
   },

@@ -16,9 +16,29 @@
           </button>
           <div class="header-info">
             <h1 class="page-title">{{ store.name }}</h1>
-            <span :class="getStatusClass(store.status)">
-              <span class="status-dot"></span>
-              {{ getStatusText(store.status) }}
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+              <span :class="getStatusClass(store.status)">
+                <span class="status-dot"></span>
+                {{ getStatusText(store.status) }}
+              </span>
+              <span
+                :class="{
+                  'status-badge': true,
+                  'realtime-connected': realtimeStatus === 'connected',
+                  'realtime-connecting': realtimeStatus === 'connecting',
+                  'realtime-error': realtimeStatus === 'error',
+                  'realtime-disconnected': realtimeStatus === 'disconnected',
+                }"
+              >
+                <span class="status-dot"></span>
+                <span v-if="realtimeStatus === 'connected'">En vivo</span>
+                <span v-else-if="realtimeStatus === 'connecting'">Conectando...</span>
+                <span v-else-if="realtimeStatus === 'error'">Error</span>
+                <span v-else>Sin conexión</span>
+              </span>
+            </div>
+            <span v-if="lastUpdate" style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">
+              Última actualización: {{ lastUpdate.toLocaleTimeString('es-HN') }}
             </span>
           </div>
         </div>
@@ -234,6 +254,46 @@
       </div>
     </div>
 
+    <!-- Recycle History Detailed -->
+    <div v-if="store" class="activity-section" style="margin-top: 1.5rem;">
+      <div class="section-header">
+        <h2 class="section-title">Historial de Reciclaje</h2>
+      </div>
+      <div class="p-4 overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr class="text-left text-gray-600">
+              <th class="py-2 pr-4">Fecha</th>
+              <th class="py-2 pr-4">Modelo</th>
+              <th class="py-2 pr-4">Imagen</th>
+              <th class="py-2 pr-4">Recicló</th>
+              <th class="py-2 pr-4">Resultado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="recycleHistory.length === 0">
+              <td colspan="5" class="py-4 text-gray-500">Sin registros de reciclaje</td>
+            </tr>
+            <tr v-for="row in recycleHistory" :key="row.id" class="border-t">
+              <td class="py-2 pr-4">{{ new Date(row.created_at).toLocaleString('es-HN') }}</td>
+              <td class="py-2 pr-4">{{ row.product_brand }} {{ row.product_model }}</td>
+              <td class="py-2 pr-4">
+                <div v-if="row.product_image_url" class="h-10 w-10 bg-gray-100 rounded overflow-hidden">
+                  <img :src="row.product_image_url" alt="modelo" class="h-full w-full object-contain" />
+                </div>
+                <span v-else class="text-gray-400">—</span>
+              </td>
+              <td class="py-2 pr-4">{{ row.user_full_name || 'Anónimo' }}<span v-if="row.user_dni"> • {{ row.user_dni }}</span></td>
+              <td class="py-2 pr-4">
+                <span v-if="row.won" class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Ganó {{ row.reward_name || '' }}</span>
+                <span v-else class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">Sin premio</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Modals -->
     <StoreFormModal v-if="showEditModal && store" :store="store" @close="showEditModal = false" @save="handleSave" />
     <QRCodeModal v-if="showQRModal && store" :store="store" @close="showQRModal = false" />
@@ -241,15 +301,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storesService, type Store } from '@/services/stores.service'
-import { storesExtendedService } from '@/services/stores-extended.service'
+import { storesExtendedService, type StoreRecycleRow } from '@/services/stores-extended.service'
 import { rewardsService, type Reward } from '@/services/rewards.service'
 import { rewardInventoryService } from '@/services/reward-inventory.service'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import StoreFormModal from '@/components/stores/StoreFormModal.vue'
 import QRCodeModal from '@/components/stores/QRCodeModal.vue'
+import { supabase } from '@/services/supabase'
 
 defineOptions({
   name: 'StoreDetailsView'
@@ -287,10 +348,62 @@ const inventoryError = ref('')
 const recentActivity = ref<Array<{ id: string; type: string; title: string; description: string; time: string }>>(
   []
 )
+const recycleHistory = ref<StoreRecycleRow[]>([])
+const realtimeStatus = ref<'connecting' | 'connected' | 'disconnected' | 'error'>('disconnected')
+const lastUpdate = ref<Date | null>(null)
+let recycleSubscription: any = null
 
 // Lifecycle
 onMounted(async () => {
   await Promise.all([loadStore(), loadRewards()])
+  if (store.value) {
+    console.log('[REALTIME] Setting up subscription for store:', store.value.id)
+    realtimeStatus.value = 'connecting'
+    
+    recycleSubscription = supabase
+      .channel(`store-recycle-${store.value.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'recycle_logs', filter: `store_id=eq.${store.value.id}` }, async (payload) => {
+        console.log('[REALTIME] recycle_logs changed:', payload)
+        lastUpdate.value = new Date()
+        await loadRecycleHistory(store.value!.id)
+        // Also refresh stats when recycle logs change
+        await loadStore()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rewards_claimed', filter: `store_id=eq.${store.value.id}` }, async (payload) => {
+        console.log('[REALTIME] rewards_claimed changed:', payload)
+        lastUpdate.value = new Date()
+        // Refresh stats and activity when rewards are claimed
+        await loadStore()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'store_reward_inventory', filter: `store_id=eq.${store.value.id}` }, async (payload) => {
+        console.log('[REALTIME] store_reward_inventory changed:', payload)
+        lastUpdate.value = new Date()
+        // Refresh inventory view on any change
+        await reloadInventory()
+      })
+      .subscribe((status, err) => {
+        console.log('[REALTIME] Subscription status:', status, err)
+        if (status === 'SUBSCRIBED') {
+          realtimeStatus.value = 'connected'
+          console.log('[REALTIME] ✓ Successfully subscribed to store changes')
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          realtimeStatus.value = 'error'
+          console.error('[REALTIME] ✗ Subscription error:', err)
+        } else if (status === 'CLOSED') {
+          realtimeStatus.value = 'disconnected'
+          console.log('[REALTIME] Connection closed')
+        }
+      })
+  }
+})
+
+onBeforeUnmount(() => {
+  console.log('[REALTIME] Cleaning up subscription')
+  if (recycleSubscription) {
+    supabase.removeChannel(recycleSubscription)
+    recycleSubscription = null
+  }
+  realtimeStatus.value = 'disconnected'
 })
 
 // Methods
@@ -313,11 +426,16 @@ async function loadStore() {
       stock: item.quantity,
     }))
     recentActivity.value = storeActivityList
+    await loadRecycleHistory(storeId)
   } catch (error) {
     console.error('Error loading store:', error)
   } finally {
     loading.value = false
   }
+}
+
+async function loadRecycleHistory(storeId: string) {
+  recycleHistory.value = await storesExtendedService.getStoreRecycleHistory(storeId, 50)
 }
 
 async function loadRewards() {
@@ -584,6 +702,54 @@ const getStatusText = (status: string) => {
 
 .status-inactive .status-dot {
   background: #9ca3af;
+}
+
+/* Realtime Status Badges */
+.realtime-connected {
+  background: rgba(209, 250, 229, 0.9);
+  color: #065f46;
+}
+
+.realtime-connected .status-dot {
+  background: #10b981;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.realtime-connecting {
+  background: rgba(254, 243, 199, 0.9);
+  color: #92400e;
+}
+
+.realtime-connecting .status-dot {
+  background: #f59e0b;
+  animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.realtime-error {
+  background: rgba(254, 226, 226, 0.9);
+  color: #991b1b;
+}
+
+.realtime-error .status-dot {
+  background: #ef4444;
+}
+
+.realtime-disconnected {
+  background: rgba(243, 244, 246, 0.9);
+  color: #6b7280;
+}
+
+.realtime-disconnected .status-dot {
+  background: #9ca3af;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 /* Stats Grid */

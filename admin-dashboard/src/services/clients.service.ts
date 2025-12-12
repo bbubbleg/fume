@@ -48,11 +48,7 @@ export const clientsService = {
    * Get single client by ID
    */
   async getById(id: string): Promise<Client | null> {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', id)
-      .single()
+    const { data, error } = await supabase.from('profiles').select('*').eq('id', id).single()
 
     if (error) throw error
     return data as Client
@@ -83,7 +79,7 @@ export const clientsService = {
       .eq('user_id', clientId)
 
     const totalRecycled = recycleLogs?.length || 0
-    const totalWins = recycleLogs?.filter(log => log.reward_won !== null).length || 0
+    const totalWins = recycleLogs?.filter((log) => log.reward_won !== null).length || 0
     const lastActivity = recycleLogs?.[0]?.created_at || null
 
     // Get total points from profile
@@ -97,7 +93,7 @@ export const clientsService = {
       totalRecycled,
       totalPoints: profile?.total_points || 0,
       totalWins,
-      lastActivity
+      lastActivity,
     }
   },
 
@@ -110,7 +106,8 @@ export const clientsService = {
     // Get recycle logs
     const { data: recycleLogs } = await supabase
       .from('recycle_logs')
-      .select(`
+      .select(
+        `
         id,
         created_at,
         reward_won,
@@ -121,39 +118,42 @@ export const clientsService = {
           model,
           brand
         )
-      `)
+      `,
+      )
       .eq('user_id', clientId)
       .order('created_at', { ascending: false })
       .limit(limit)
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     recycleLogs?.forEach((log: any) => {
-      const productInfo = log.vape_products 
+      const productInfo = log.vape_products
         ? `${log.vape_products.brand} ${log.vape_products.model}`
         : 'Producto desconocido'
-      
+
       activities.push({
         id: log.id,
         type: 'recycle',
-        description: log.reward_won 
-          ? `Reciclaje con premio: ${productInfo}` 
+        description: log.reward_won
+          ? `Reciclaje con premio: ${productInfo}`
           : `Reciclaje: ${productInfo}`,
         points: null,
         store_name: log.stores?.name || null,
-        created_at: log.created_at
+        created_at: log.created_at,
       })
     })
 
     // Get QR scans (points)
     const { data: qrScans } = await supabase
       .from('qr_scans')
-      .select(`
+      .select(
+        `
         id,
         created_at,
         stores (
           name
         )
-      `)
+      `,
+      )
       .eq('user_id', clientId)
       .eq('scan_type', 'product')
       .order('created_at', { ascending: false })
@@ -167,25 +167,22 @@ export const clientsService = {
         description: 'Escaneo de QR de producto',
         points: 10, // TODO: Get actual points from product
         store_name: scan.stores?.name || null,
-        created_at: scan.created_at
+        created_at: scan.created_at,
       })
     })
 
     // Sort all activities by date
-    return activities.sort((a, b) => 
-      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    ).slice(0, limit)
+    return activities
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, limit)
   },
 
   /**
    * Update client status
    */
   async updateStatus(clientId: string, status: 'active' | 'inactive'): Promise<void> {
-    const { error } = await supabase
-      .from('profiles')
-      .update({ status })
-      .eq('id', clientId)
+    const { error } = await supabase.from('profiles').update({ status }).eq('id', clientId)
 
     if (error) throw error
-  }
+  },
 }

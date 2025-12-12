@@ -161,6 +161,24 @@ export const storesService = {
   },
 
   /**
+   * Activar tienda (cambiar estado a active)
+   */
+  async activate(id: string) {
+    const { error } = await supabase.from('stores').update({ status: 'active' }).eq('id', id)
+
+    if (error) throw error
+  },
+
+  /**
+   * Cambiar estado de tienda genéricamente
+   */
+  async updateStatus(id: string, status: 'active' | 'inactive' | 'maintenance') {
+    const { error } = await supabase.from('stores').update({ status }).eq('id', id)
+
+    if (error) throw error
+  },
+
+  /**
    * Eliminar permanentemente
    */
   async hardDelete(id: string) {

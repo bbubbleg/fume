@@ -21,6 +21,7 @@
           <table>
             <thead>
               <tr>
+                <th class="col-image">Imagen</th>
                 <th>Nombre</th>
                 <th>Tipo</th>
                 <th>Valor</th>
@@ -33,6 +34,16 @@
             </thead>
             <tbody>
               <tr v-for="reward in rewards" :key="reward.id">
+                <td class="col-image">
+                  <div v-if="reward.image_url" class="thumbnail">
+                    <img :src="reward.image_url" :alt="reward.name" />
+                  </div>
+                  <div v-else class="thumbnail placeholder">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                  </div>
+                </td>
                 <td>
                   <div class="cell-main">{{ reward.name }}</div>
                   <div v-if="reward.description" class="cell-sub">{{ reward.description }}</div>
@@ -471,4 +482,37 @@ tbody tr:hover {
 .capitalize {
   text-transform: capitalize;
 }
-</style>
+
+.col-image {
+  width: 4rem;
+  text-align: center;
+}
+
+.thumbnail {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  margin: 0 auto;
+}
+
+.thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbnail.placeholder {
+  background: #f9fafb;
+  color: #d1d5db;
+}
+
+.thumbnail.placeholder svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}</style>

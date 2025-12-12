@@ -3,6 +3,25 @@ layer(base);
 
 @import 'tailwindcss';
 
+/* Set default font weight to light (300) */
+* {
+  @apply font-light;
+}
+
+/* Override for specific elements that need semibold */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  @apply font-light;
+}
+
+.font-semibold {
+  @apply font-semibold;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {

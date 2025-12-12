@@ -49,6 +49,24 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/landing-page',
+      name: 'LandingPageConfig',
+      component: () => import('@/views/landing-page/LandingPageConfig.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/client-web',
+      name: 'ClientWebConfig',
+      component: () => import('@/views/client-pages/ClientWebConfig.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/about',
+      name: 'AboutPage',
+      component: () => import('@/views/client-pages/AboutPage.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/users',
       name: 'Users',
       component: () => import('@/views/users/UsersList.vue'),

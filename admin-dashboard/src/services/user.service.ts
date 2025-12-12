@@ -23,20 +23,25 @@ export interface Notification {
 
 export const userService = {
   async getCurrentUser(): Promise<User | null> {
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     return user
   },
 
   async getUserProfile(): Promise<UserProfile | null> {
     try {
       // First try to get the current session
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-      
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession()
+
       if (sessionError || !session?.user) {
         // If no session, return mock admin data but check localStorage for updates
         const storedAvatarUrl = localStorage.getItem('user_avatar_url')
         const storedFullName = localStorage.getItem('user_full_name')
-        
+
         return {
           id: 'admin-mock',
           email: 'admin@fumerecycle.com',
@@ -44,7 +49,7 @@ export const userService = {
           avatar_url: storedAvatarUrl || undefined,
           role: 'Administrador',
           created_at: '2024-01-01T00:00:00.000Z',
-          last_sign_in: new Date().toISOString()
+          last_sign_in: new Date().toISOString(),
         }
       }
 
@@ -52,15 +57,19 @@ export const userService = {
       // Check localStorage for recent updates that might not be in user metadata yet
       const storedAvatarUrl = localStorage.getItem('user_avatar_url')
       const storedFullName = localStorage.getItem('user_full_name')
-      
+
       return {
         id: user.id,
         email: user.email || 'admin@fumerecycle.com',
-        full_name: storedFullName || user.user_metadata?.full_name || user.user_metadata?.name || 'Administrador FumeRecycle',
+        full_name:
+          storedFullName ||
+          user.user_metadata?.full_name ||
+          user.user_metadata?.name ||
+          'Administrador FumeRecycle',
         avatar_url: storedAvatarUrl || user.user_metadata?.avatar_url,
         role: 'Administrador',
         created_at: user.created_at || '2024-01-01T00:00:00.000Z',
-        last_sign_in: user.last_sign_in_at || new Date().toISOString()
+        last_sign_in: user.last_sign_in_at || new Date().toISOString(),
       }
     } catch (error) {
       console.error('Error getting user profile:', error)
@@ -72,7 +81,7 @@ export const userService = {
         avatar_url: undefined,
         role: 'Administrador',
         created_at: '2024-01-01T00:00:00.000Z',
-        last_sign_in: new Date().toISOString()
+        last_sign_in: new Date().toISOString(),
       }
     }
   },
@@ -81,26 +90,26 @@ export const userService = {
     try {
       // For now, we'll generate some mock notifications based on recent activity
       // In a real app, you'd have a notifications table
-      
+
       // Get recent system events
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data: recentRecyclings } = await (supabase as any)
         .from('recycle_logs')
-        .select(`
+        .select(
+          `
           id,
           created_at,
           profiles!inner(full_name),
           stores!inner(name),
           rewards(name)
-        `)
+        `,
+        )
         .order('created_at', { ascending: false })
         .limit(5)
 
       // Get all store reward inventory and filter client-side for low stock
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: allInventory } = await (supabase as any)
-        .from('store_reward_inventory')
-        .select(`
+      const { data: allInventory } = await (supabase as any).from('store_reward_inventory').select(`
           store_id,
           quantity,
           min_quantity_alert,
@@ -110,9 +119,12 @@ export const userService = {
 
       // Filter for low stock items (where quantity < min_quantity_alert)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const lowStock = allInventory?.filter((item: any) => 
-        item.quantity < item.min_quantity_alert && item.min_quantity_alert > 0
-      ).slice(0, 3) || []
+      const lowStock =
+        allInventory
+          ?.filter(
+            (item: any) => item.quantity < item.min_quantity_alert && item.min_quantity_alert > 0,
+          )
+          .slice(0, 3) || []
 
       const notifications: Notification[] = []
 
@@ -126,7 +138,7 @@ export const userService = {
           type: recycling.rewards ? 'success' : 'info',
           read: index > 2, // Mark older as read
           created_at: recycling.created_at,
-          action_url: '/reports/recycling'
+          action_url: '/reports/recycling',
         })
       })
 
@@ -140,7 +152,7 @@ export const userService = {
           type: 'warning',
           read: false,
           created_at: new Date().toISOString(),
-          action_url: '/rewards'
+          action_url: '/rewards',
         })
       })
 
@@ -148,7 +160,6 @@ export const userService = {
       return notifications
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
         .slice(0, limit)
-
     } catch (error) {
       console.error('Error getting notifications:', error)
       return []
@@ -167,9 +178,11 @@ export const userService = {
   async updateProfile(updates: Partial<UserProfile>): Promise<void> {
     try {
       console.log('Updating profile with:', updates)
-      
-      const { data: { session } } = await supabase.auth.getSession()
-      
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
+
       if (!session) {
         console.log('No auth session found, profile update will be stored locally for demo')
         // Store in localStorage for demo purposes when no auth session
@@ -181,14 +194,14 @@ export const userService = {
         }
         return
       }
-      
+
       const { error } = await supabase.auth.updateUser({
         data: {
           full_name: updates.full_name,
-          avatar_url: updates.avatar_url
-        }
+          avatar_url: updates.avatar_url,
+        },
       })
-      
+
       if (error) {
         console.error('Auth update error:', error)
         // Still store locally as fallback
@@ -200,7 +213,7 @@ export const userService = {
         }
         return
       }
-      
+
       console.log('Profile updated successfully via Supabase Auth')
     } catch (error) {
       console.error('Error updating profile:', error)
@@ -222,7 +235,7 @@ export const userService = {
         .from('avatars')
         .upload(filePath, file, {
           cacheControl: '3600',
-          upsert: true
+          upsert: true,
         })
 
       if (uploadError) {
@@ -233,21 +246,21 @@ export const userService = {
       console.log('Upload successful:', uploadData)
 
       // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('avatars')
-        .getPublicUrl(filePath)
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from('avatars').getPublicUrl(filePath)
 
       console.log('Public URL generated:', publicUrl)
       console.log('Full URL should be accessible at:', publicUrl)
-      
+
       // Store immediately in localStorage for debugging
       localStorage.setItem('user_avatar_url', publicUrl)
       console.log('Stored avatar URL in localStorage:', publicUrl)
-      
+
       return publicUrl
     } catch (error) {
       console.error('Error uploading avatar:', error)
       throw new Error('No se pudo subir la imagen. Por favor intenta más tarde.')
     }
-  }
+  },
 }

@@ -5,6 +5,7 @@
 FumeRecycle is a B2B vape recycling & incentive platform for gas stations and convenience stores. It operates two programs:
 
 ### 1. **Recycling Roulette Program** (Primary)
+
 - Customers scan **store-location QR code** at checkout
 - Fill recycling form: vape model/brand, DNI, contact
 - Enter roulette (random win/loss for promotional prize)
@@ -13,12 +14,14 @@ FumeRecycle is a B2B vape recycling & incentive platform for gas stations and co
 - **Admin manages**: promotional stock per store, recycled vapes inventory per store
 
 ### 2. **Points/Rewards Program** (Secondary)
+
 - Each vape box has unique **product QR code**
 - Customer scans → points added to DNI-linked account
 - Web profile shows accumulated points & redeemable rewards
 - **Admin manages**: reward catalog, point values, stock per store
 
 ### Three Client Apps
+
 - **Admin Dashboard** (Vue 3 + TypeScript + TailAdmin) — inventory, analytics, settings
 - **Mobile App** (Flutter) — QR scanner, roulette, profile
 - **Web Client** (Nuxt 3) — landing page, QR redirect to form, user profile
@@ -30,27 +33,41 @@ FumeRecycle is a B2B vape recycling & incentive platform for gas stations and co
 ## Critical Architecture Decisions
 
 ### 1. Supabase as Single Source of Truth
+
 - **All data flows through Supabase PostgREST API** via auto-generated types
 - Generated types live in `admin-dashboard/src/types/supabase.ts` (1700+ lines)
 - Services use `createClient<Database>()` for type safety (see `supabase.ts`)
 - **Important**: Some custom tables like `vape_products` don't have generated types yet → use `supabase as any` with eslint disable
 
 ### 2. Service Layer Pattern
+
 Each domain (stores, products, rewards) has a dedicated service:
+
 ```typescript
 // admin-dashboard/src/services/{products|rewards|stores}.service.ts
 export const productsService = {
-  async getAll() { /* fetch vape_products */ },
-  async create(product: ProductInsert) { /* insert */ },
-  async update(id, product) { /* update */ },
-  async deactivate(id) { /* soft delete */ },
+  async getAll() {
+    /* fetch vape_products */
+  },
+  async create(product: ProductInsert) {
+    /* insert */
+  },
+  async update(id, product) {
+    /* update */
+  },
+  async deactivate(id) {
+    /* soft delete */
+  },
 }
 ```
+
 - Always use `normalizeProduct()` helper to filter `undefined` fields before insert
 - Services handle all Supabase queries—never call supabase directly in components
 
 ### 3. Vue Component Structure
+
 All views follow this pattern:
+
 ```vue
 <template>
   <AdminLayout>
@@ -70,7 +87,9 @@ import { onMounted, ref, computed } from 'vue'
 ```
 
 ### 4. Modal & Form Patterns
+
 Modal components use consistent structure (see `ProductFormModal.vue`, `RewardFormModal.vue`):
+
 - Overlay div with `@click.self="$emit('close')"` closes only on overlay click
 - Header with title and close button (×)
 - Body with form group divs (grid layout, labels, inputs)
@@ -79,7 +98,9 @@ Modal components use consistent structure (see `ProductFormModal.vue`, `RewardFo
 - Validation in `handleSubmit()` method before service call
 
 ### 5. Table & List View Pattern
+
 All list views (ProductsList, RewardsList):
+
 - Loading spinner while fetching
 - SVG icons (not emojis) for edit/delete/add actions
 - Modal for create/edit forms
@@ -122,6 +143,7 @@ All list views (ProductsList, RewardsList):
 | **qr_scans** | Product QR scan tracking (points) | `id`, `user_id`, `qr_code_id`, `store_id`, `scanned_at` |
 
 ### Data Flow Diagram
+
 ```
 RECYCLING ROULETTE:
   Store QR Code Scan → Recycling Form (vape model, DNI) → recycle_logs entry
@@ -134,6 +156,7 @@ POINTS/REWARDS:
 ```
 
 ### Row Level Security (RLS)
+
 All tables have RLS enabled. Service accounts use `VITE_SUPABASE_SERVICE_ROLE_KEY` for admin operations.
 
 ---
@@ -141,6 +164,7 @@ All tables have RLS enabled. Service accounts use `VITE_SUPABASE_SERVICE_ROLE_KE
 ## Development Workflows
 
 ### Admin Dashboard Setup
+
 ```bash
 cd admin-dashboard
 npm install
@@ -150,20 +174,25 @@ npm run lint         # ESLint + Prettier
 ```
 
 ### Environment Variables
+
 Create `.env` in `admin-dashboard/`:
+
 ```
 VITE_SUPABASE_URL=https://[project].supabase.co
 VITE_SUPABASE_ANON_KEY=[anon-key]
 ```
 
 ### Generate TypeScript Types
+
 After schema changes in Supabase:
+
 ```bash
 # Run in Supabase dashboard or CLI
 supabase gen types typescript > src/types/supabase.ts
 ```
 
 ### Build & Deploy
+
 ```bash
 npm run build        # Production build to dist/
 # Deploy dist/ to static hosting (Vercel/Netlify)
@@ -174,22 +203,23 @@ npm run build        # Production build to dist/
 ## Common Patterns & Conventions
 
 ### Form Validation Pattern
+
 ```typescript
 async function handleSubmit() {
   error.value = ''
-  
+
   // Step 1: Validate inputs
   if (!formData.value.model.trim()) {
     error.value = 'El modelo es obligatorio'
     return
   }
-  
+
   // Step 2: Normalize data
   const payload = {
     ...formData.value,
     points_value: Number(formData.value.points_value),
   }
-  
+
   // Step 3: Call service & handle errors
   submitting.value = true
   try {
@@ -209,6 +239,7 @@ async function handleSubmit() {
 ```
 
 ### Status Badge Classes
+
 ```typescript
 function statusClass(status: string | null | undefined) {
   return {
@@ -226,6 +257,7 @@ function statusClass(status: string | null | undefined) {
 ```
 
 ### SVG Icon Pattern
+
 ```vue
 <!-- Edit button -->
 <button @click="edit(item)">
@@ -239,6 +271,7 @@ function statusClass(status: string | null | undefined) {
 ```
 
 ### Tailwind Grid Patterns
+
 ```vue
 <!-- Two column form -->
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -262,6 +295,7 @@ function statusClass(status: string | null | undefined) {
 ## Key Files by Purpose
 
 ### Services
+
 - `src/services/supabase.ts` — Supabase client + auth setup + helper types
 - `src/services/products.service.ts` — CRUD for vape_products
 - `src/services/rewards.service.ts` — CRUD for rewards
@@ -269,6 +303,7 @@ function statusClass(status: string | null | undefined) {
 - `src/services/stores-extended.service.ts` — Stats, inventory, activity for store detail page
 
 ### Views (Pages)
+
 - `src/views/products/ProductsList.vue` — List all products with CRUD modals
 - `src/views/products/ProductDetailView.vue` — View single product + inventory per store
 - `src/views/rewards/RewardsList.vue` — List all rewards with CRUD modals
@@ -276,6 +311,7 @@ function statusClass(status: string | null | undefined) {
 - `src/views/stores/StoreDetails.vue` — Store stats, inventory, activity logs
 
 ### Components
+
 - `src/components/products/ProductFormModal.vue` — Create/edit product (with image preview)
 - `src/components/products/TransferModal.vue` — Transfer inventory between stores
 - `src/components/rewards/RewardFormModal.vue` — Create/edit reward
@@ -283,9 +319,11 @@ function statusClass(status: string | null | undefined) {
 - `src/components/layout/AdminLayout.vue` — Main layout with sidebar/header
 
 ### Types
+
 - `src/types/supabase.ts` — Generated types for all Supabase tables (auto-generated, DO NOT EDIT manually)
 
 ### Router
+
 - `src/router/index.ts` — All routes with `requiresAuth` meta flag; auth guard checks localStorage for token
 
 ---
@@ -293,15 +331,19 @@ function statusClass(status: string | null | undefined) {
 ## Debugging Tips
 
 ### "Property does not exist" on Supabase table
+
 → Table not in generated types. Use `supabase as any` with `@ts-ignore` or `@eslint-disable`
 
 ### Modal not closing
+
 → Check that parent component is setting ref to `false` in `@close` handler
 
 ### Data not loading in table
+
 → Check browser network tab for Supabase API response; ensure RLS policies allow anon access or add auth header
 
 ### Vite build error with CSS
+
 → Check for malformed selectors in `<style scoped>` (e.g., `th,td {` must have closing `}`)
 
 ---
@@ -309,6 +351,7 @@ function statusClass(status: string | null | undefined) {
 ## Next Steps / Priority Roadmap
 
 ### Phase 1: Admin Inventory Management (Current)
+
 - [x] Products CRUD (vape_products) with image preview
 - [x] Rewards CRUD (rewards)
 - [x] Stores CRUD (with location)
@@ -323,20 +366,22 @@ function statusClass(status: string | null | undefined) {
   - Historical tracking
 
 ### Phase 2: Client Participation Tracking
+
 - [ ] Clients list (profiles) with recycling attempts
 - [ ] Roulette spin history (recycle_logs) filtered by store
 - [ ] Win/loss statistics per store
 - [ ] Points transactions history (points_history)
 
 ### Phase 3: Mobile & Web Client Features
+
 - [ ] Mobile app QR scanner (store + product codes)
 - [ ] Roulette UI (spinning animation, win/loss result)
 - [ ] User profile page (points, claimed rewards)
 - [ ] Web landing page with QR redirect logic
 
 ### Phase 4: Analytics & Optimization
+
 - [ ] Recycling statistics (trends, top products)
 - [ ] Promotional efficiency (win rate, cost per recycling)
 - [ ] Points leaderboard per store
 - [ ] Real-time inventory alerts
-

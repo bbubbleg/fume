@@ -9,7 +9,10 @@ export interface InventoryRecord {
   updated_at?: string | null
 }
 
-async function getInventoryRow(rewardId: string, storeId: string | null): Promise<InventoryRecord | null> {
+async function getInventoryRow(
+  rewardId: string,
+  storeId: string | null,
+): Promise<InventoryRecord | null> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const table = (supabase as any)
     .from('store_reward_inventory')
@@ -90,12 +93,22 @@ export const rewardInventoryService = {
     return upsertInventory(rewardId, null, quantity, minQuantityAlert)
   },
 
-  async adjustStoreInventory(rewardId: string, storeId: string, quantityDelta: number, minQuantityAlert?: number) {
+  async adjustStoreInventory(
+    rewardId: string,
+    storeId: string,
+    quantityDelta: number,
+    minQuantityAlert?: number,
+  ) {
     if (!storeId) throw new Error('Tienda requerida')
     return upsertInventory(rewardId, storeId, quantityDelta, minQuantityAlert)
   },
 
-  async transferFromGeneral(rewardId: string, storeId: string, quantity: number, minQuantityAlert?: number) {
+  async transferFromGeneral(
+    rewardId: string,
+    storeId: string,
+    quantity: number,
+    minQuantityAlert?: number,
+  ) {
     if (quantity <= 0) throw new Error('La cantidad debe ser mayor a cero')
     const general = await getInventoryRow(rewardId, null)
     const available = general?.quantity || 0

@@ -43,6 +43,19 @@
         </div>
       </div>
 
+      <!-- Filters Bar -->
+      <div class="filters-container">
+        <div class="filters-wrapper">
+          <label class="filter-label">Estado</label>
+          <select v-model="statusFilter" class="filter-select">
+            <option value="all">Todos</option>
+            <option value="active">Activas</option>
+            <option value="inactive">Inactivas</option>
+          </select>
+          <button class="filter-reset" @click="resetFilters" title="Limpiar filtros">Limpiar</button>
+        </div>
+      </div>
+
       <!-- Loading State -->
       <div v-if="loading" class="loading-state">
         <div class="spinner"></div>
@@ -55,15 +68,39 @@
           <table class="modern-table">
             <thead>
               <tr>
+                <th class="col-index">#</th>
                 <th>Tienda</th>
                 <th>Dirección</th>
                 <th>Coordenadas</th>
                 <th>Estado</th>
                 <th class="text-right">Acciones</th>
               </tr>
+              <tr class="column-filters">
+                <th></th>
+                <th>
+                  <input 
+                    v-model="nameFilter" 
+                    type="text" 
+                    placeholder="Filtrar nombre"
+                    class="column-filter-input"
+                  />
+                </th>
+                <th>
+                  <input 
+                    v-model="addressFilter" 
+                    type="text" 
+                    placeholder="Filtrar dirección"
+                    class="column-filter-input"
+                  />
+                </th>
+                <th></th>
+                <th></th>
+                <th></th>
+              </tr>
             </thead>
             <tbody>
-              <tr v-for="store in stores" :key="store.id" class="table-row" @click="viewStoreDetails(store.id)">
+              <tr v-for="(store, idx) in filteredStores" :key="store.id" class="table-row" @click="viewStoreDetails(store.id)">
+                <td class="col-index">{{ idx + 1 }}</td>
                 <td>
                   <div class="store-info">
                     <div class="store-name">{{ store.name }}</div>
@@ -78,10 +115,10 @@
                 <td>
                   <div class="address-text">{{ store.address }}</div>
                 </td>
-                <td>
+                <td class="coords-cell">
                   <div class="coordinates">
-                    <span class="coord-label">Lat:</span> {{ store.latitude.toFixed(4) }}
-                    <span class="coord-label ml-2">Lng:</span> {{ store.longitude.toFixed(4) }}
+                    <div class="coord-line"><span class="coord-label">Lat:</span> {{ store.latitude.toFixed(4) }}</div>
+                    <div class="coord-line"><span class="coord-label">Lng:</span> {{ store.longitude.toFixed(4) }}</div>
                   </div>
                 </td>
                 <td>
@@ -102,9 +139,24 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                       </svg>
                     </button>
-                    <button @click="deleteStore(store)" class="action-btn action-btn-delete" title="Eliminar">
+                    <button
+                      v-if="store.status === 'active'"
+                      @click="toggleStatus(store)"
+                      class="action-btn action-btn-deactivate"
+                      title="Desactivar"
+                    >
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6"></path>
+                      </svg>
+                    </button>
+                    <button
+                      v-else
+                      @click="toggleStatus(store)"
+                      class="action-btn action-btn-activate"
+                      title="Activar"
+                    >
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                       </svg>
                     </button>
                   </div>
@@ -146,7 +198,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, defineOptions } from 'vue'
+import { ref, onMounted, defineOptions, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { storesService, type Store, type StoreInsert } from '@/services/stores.service'
 import StoreFormModal from '@/components/stores/StoreFormModal.vue'
@@ -168,6 +220,11 @@ const showCreateModal = ref(false)
 const showImportModal = ref(false)
 const editingStore = ref<Store | null>(null)
 const selectedStoreQR = ref<Store | null>(null)
+
+// Filters
+const statusFilter = ref<'all' | 'active' | 'inactive'>('all')
+const nameFilter = ref('')
+const addressFilter = ref('')
 
 // Lifecycle
 onMounted(async () => {
@@ -207,16 +264,18 @@ function editStore(store: Store) {
   editingStore.value = store
 }
 
-async function deleteStore(store: Store) {
-  if (!confirm(`¿Eliminar tienda "${store.name}"?`)) return
+async function toggleStatus(store: Store) {
+  const newStatus = store.status === 'active' ? 'inactive' : 'active'
+  const actionText = newStatus === 'inactive' ? 'desactivar' : 'activar'
+  if (!confirm(`¿Desea ${actionText} la tienda "${store.name}"?`)) return
 
   try {
-    await storesService.delete(store.id)
+    await storesService.updateStatus(store.id, newStatus)
     await loadStores()
-    alert('Tienda eliminada')
+    alert(`Tienda ${newStatus === 'inactive' ? 'desactivada' : 'activada'}`)
   } catch (error) {
-    console.error('Error deleting store:', error)
-    alert('Error al eliminar tienda')
+    console.error('Error updating store status:', error)
+    alert('Error al actualizar estado de la tienda')
   }
 }
 
@@ -247,6 +306,23 @@ async function handleImport(stores: StoreInsert[]) {
 }
 
 // Helpers (exposed to template)
+const filteredStores = computed(() => {
+  const nameTerm = nameFilter.value.trim().toLowerCase()
+  const addressTerm = addressFilter.value.trim().toLowerCase()
+  return stores.value.filter((s) => {
+    const statusOk = statusFilter.value === 'all' ? true : s.status === statusFilter.value
+    const nameOk = nameTerm ? s.name.toLowerCase().includes(nameTerm) : true
+    const addressOk = addressTerm ? (s.address ?? '').toLowerCase().includes(addressTerm) : true
+    return statusOk && nameOk && addressOk
+  })
+})
+
+function resetFilters() {
+  statusFilter.value = 'all'
+  nameFilter.value = ''
+  addressFilter.value = ''
+}
+
 const getStatusClass = (status: string) => {
   const classes = {
     active: 'status-badge status-active',
@@ -403,6 +479,64 @@ const getStatusText = (status: string) => {
   color: #9ca3af;
 }
 
+/* Filters Bar */
+.filters-container {
+  margin-bottom: 1rem;
+}
+
+.filters-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(229, 231, 235, 0.7);
+  border-radius: 12px;
+  padding: 0.5rem 0.75rem;
+}
+
+.filter-label {
+  font-weight: 600;
+  color: #374151;
+}
+
+.filter-select {
+  appearance: none;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0.4rem 0.6rem;
+  color: #1f2937;
+}
+
+.filter-reset {
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #4b5563;
+  padding: 0.4rem 0.7rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.filter-reset:hover {
+  background: #f3f4f6;
+}
+
+/* Column header filters */
+.column-filters th {
+  padding: 0.5rem;
+}
+
+.column-filter-input {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: #111827;
+  background: rgba(255, 255, 255, 0.85);
+}
+
 /* Loading State */
 .loading-state {
   text-align: center;
@@ -530,10 +664,22 @@ const getStatusText = (status: string) => {
 }
 
 /* Coordinates */
+.coords-cell {
+  text-align: center;
+}
+
 .coordinates {
-  font-size: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.75rem;
   color: #6b7280;
   font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+}
+
+.coord-line {
+  line-height: 1.25rem;
 }
 
 .coord-label {
@@ -541,6 +687,14 @@ const getStatusText = (status: string) => {
   font-size: 0.8125rem;
 }
 
+/* Index column */
+.col-index {
+  width: 2.5rem;
+  text-align: center;
+  color: #9ca3af;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
 /* Status Badge */
 .status-badge {
   display: inline-flex;

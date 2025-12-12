@@ -130,20 +130,15 @@ const handleClickOutside = (event) => {
 function getAvatarUrl() {
   // Check localStorage first for most recent upload
   const storedAvatarUrl = localStorage.getItem('user_avatar_url')
-  console.log('UserMenu getAvatarUrl - localStorage avatar:', storedAvatarUrl)
-  console.log('UserMenu getAvatarUrl - userProfile avatar:', userProfile.value?.avatar_url)
   
   if (storedAvatarUrl) {
-    console.log('UserMenu using stored avatar URL:', storedAvatarUrl)
     // Add cache busting parameter
     const urlWithCacheBust = storedAvatarUrl + (storedAvatarUrl.includes('?') ? '&' : '?') + 'cb=' + Date.now()
     return urlWithCacheBust
   }
   
   // Fallback to profile data or default
-  const fallbackUrl = userProfile.value?.avatar_url || '/images/user/owner.jpg'
-  console.log('UserMenu using fallback URL:', fallbackUrl)
-  return fallbackUrl
+  return userProfile.value?.avatar_url || '/images/user/owner.jpg'
 }
 
 // Listen for storage changes to refresh avatar
